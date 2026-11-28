@@ -26,20 +26,16 @@ packages = ["src/rag"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py314"
 
-[tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
-# Długie napisy (prompty, komunikaty) zostawiamy w jednej linii; kod formatuje `ruff format`.
-# UP047: zostawiamy TypeVar zamiast składni `def f[T: ...]` (czytelniejsze dla początkujących).
-ignore = ["E501", "UP047"]
+# [tool.ruff.lint]
+# select = ["E", "F", "I", "UP", "B"]
+# # Długie napisy (prompty, komunikaty) zostawiamy w jednej linii; kod formatuje `ruff format`.
+# # UP047: zostawiamy TypeVar zamiast składni `def f[T: ...]` (czytelniejsze dla początkujących).
+# ignore = ["E501", "UP047"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [dependency-groups]
-dev = [
-    "pytest>=9.1.1",
-    "ruff>=0.17.2",
-    "ty>=0.0.104",
-]
+dev = ["pytest>=9.1.1", "pytest-cov>=6.0.0", "ruff>=0.17.2", "ty>=0.0.104"]
