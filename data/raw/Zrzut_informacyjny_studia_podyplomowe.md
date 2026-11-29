@@ -13,9 +13,9 @@ W celu dokonania rejestracji na studia podyplomowe:
 - Dane osobowe;
 - Adres i dane kontaktowe;
 - Wykształcenie;
-- w przypadku braku numeru PESEL - Dodatkowe dane osobowe .
+- w przypadku braku numeru PESEL - Dodatkowe dane osobowe.
 
-W zakładce *Wykształcenie: *
+W zakładce Wykształcenie:
 
 - w podpunkcie wykształcenie średnie uzupełnij kraj, w którym ukończyłeś szkołę;
 - w podpunkcie wykształcenie wyższe kliknij „Zapisz i dodaj dokument” - otworzy się strona, na której powinieneś uzupełnić wszystkie informacje dot. Twojego dyplomu ukończenia studiów. Kiedy to zrobisz, kliknij „Zapisz”. Pojawi się przycisk „Zapisz i dodaj plik”. Kliknij w niego i wgraj skan swojego dyplomu.

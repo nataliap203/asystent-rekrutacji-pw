@@ -40,10 +40,10 @@ W przypadku, gdy rekrutacja w ramach projektu ma miejsce w terminach przewidzian
 
 Warunkiem przystąpienia do rekrutacji w ramach projektu jest wcześniejsze dostarczenie potwierdzenia o pozytywnym zakwalifikowaniu się do projektu (np. w postaci protokołu z postępowania konkursowego zorganizowanego na potrzeby projektu) jak również przedłożenie oświadczenia (link) dotyczącego finansowania stypendium doktoranckiego w ramach projektu.
 
-Procedura:
+#### Procedura:
 
 - zakwalifikowanie się kandydata do projektu (zewnętrzna procedura konkursowa)
 - dostarczenie do Szkoły Doktorskiej potwierdzenia o zakwalifikowaniu się do projektu oraz oświadczenia dotyczącego przewidzianego finansowania stypendium
 - zarejestrowanie się w elektronicznym systemie IRK i wgranie niezbędnych dokumentów (jeśli rekrutacja odbywa się w terminach objętych harmonogramem) lub kontakt z Przewodniczącym Komisji Rekrutacyjnej w celu ustalenia terminów postępowania konkursowego i uzyskania formularzy dokumentów (jeśli rekrutacja odbywa się poza harmonogramem rekrutacji na dany rok akademicki)
-- udział w postępowaniu konkursowym (w szczególności w rozmowie kwalifikacyjnej, o terminie której kandydat zostanie powiadomiony przez przewodniczącego zespoły kwalifikacyjnego właściwego dla danej dyscypliny)
+- udział w postępowaniu konkursowym (w szczególności w rozmowie kwalifikacyjnej, o terminie której kandydat zostanie powiadomiony przez przewodniczącego zespołu kwalifikacyjnego właściwego dla danej dyscypliny)
 - ogłoszenie wyników postępowania konkursowego i decyzji dotyczącej przyjęcia kandydata do Szkoły Doktorskiej
