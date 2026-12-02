@@ -1,108 +1,213 @@
-"""Vector store: Qdrant (serwer z docker-compose albo tryb lokalny bez Dockera).
+"""Persistent Qdrant store: chunks with vectors and parents without vectors, in two collections.
 
-`QDRANT_URL` może mieć postać:
-- `http://localhost:6333` - serwer Qdrant (docker compose up),
-- `local:./.qdrant`       - tryb embedded: dane w katalogu, bez Dockera (wolniejszy, jeden proces),
-- `:memory:`              - w pamięci (testy).
+`QDRANT_URL` can be:
+- `http://localhost:6333` - a Qdrant server (docker compose up),
+- `local:./.qdrant`       - embedded mode: data in a directory, no Docker (one process at a time),
+- `:memory:`              - in memory (tests).
+
+Point payloads have the LangChain layout `{"page_content": ..., "metadata": {...}}`.
 """
 
-from __future__ import annotations
-
 import atexit
+from functools import cache
 
+from langchain_core.documents import Document
 from qdrant_client import QdrantClient, models
 
-from rag.chunking import Chunk
+from rag.config import Settings
+from rag.models import Page
 
-DENSE = "dense"  # nazwa wektora; TODO(hybrid): obok dodać wektor sparse "bm25"
-
-
-_clients: dict[str, QdrantClient] = {}
+UPSERT_BATCH = 256
 
 
+@cache
 def get_client(url: str) -> QdrantClient:
-    """Klient Qdranta dla `QDRANT_URL` (jeden na proces - tryb lokalny blokuje katalog z danymi)."""
-    if url not in _clients:
-        if url == ":memory:":
-            _clients[url] = QdrantClient(location=":memory:")
-        elif url.startswith("local:"):
-            _clients[url] = QdrantClient(path=url.removeprefix("local:"))
-        else:
-            _clients[url] = QdrantClient(url=url, timeout=10)
-    return _clients[url]
+    """Returns one shared client per address (local mode locks its data directory).
+
+    Args:
+        url: `QDRANT_URL` value: a server URL, `local:<path>` or `:memory:`.
+
+    Returns:
+        A Qdrant client, closed automatically at interpreter exit.
+    """
+    if url == ":memory:":
+        client = QdrantClient(location=":memory:")
+    elif url.startswith("local:"):
+        client = QdrantClient(path=url.removeprefix("local:"))
+    else:
+        client = QdrantClient(url=url, timeout=10)
+    atexit.register(client.close)  # tryb lokalny zapisuje dane i zwalnia blokadę
+    return client
 
 
-@atexit.register
-def close_clients() -> None:
-    """Zamyka klientów przy wyjściu (tryb lokalny zapisuje wtedy dane i zwalnia blokadę)."""
-    for client in _clients.values():
-        client.close()
-    _clients.clear()
+def collection_names(collection: str) -> tuple[str, str]:
+    """Builds the collection names for a base name.
+
+    Args:
+        collection: Base collection name.
+
+    Returns:
+        A `(chunks, pages)` pair, e.g. `("docs_chunks", "docs_pages")`.
+    """
+    return f"{collection}_chunks", f"{collection}_pages"
 
 
-def ensure_collection(client: QdrantClient, name: str, dim: int, recreate: bool = False) -> None:
-    """Tworzy kolekcję (odległość cosinusowa). Przy niezgodnym wymiarze rzuca czytelny błąd."""
-    if recreate and client.collection_exists(name):
-        client.delete_collection(name)
-    if client.collection_exists(name):
-        existing = client.get_collection(name).config.params.vectors
-        size = existing[DENSE].size if isinstance(existing, dict) else None
-        if size != dim:
+def match(key: str, value: str) -> models.FieldCondition:
+    """Builds an exact-match payload condition.
+
+    Args:
+        key: Payload key, e.g. `"metadata.source"`.
+        value: Required value.
+
+    Returns:
+        The filter condition.
+    """
+    return models.FieldCondition(key=key, match=models.MatchValue(value=value))
+
+
+def ensure_collections(
+    client: QdrantClient, settings: Settings, collection: str, dim: int, recreate: bool = False
+) -> None:
+    """Creates missing collections and checks that existing ones match the embedding model.
+
+    Args:
+        client: Qdrant client.
+        settings: Settings; `embed_model` and `qdrant_url` are used.
+        collection: Base collection name.
+        dim: Dimension of the embedding vectors.
+        recreate: Delete both collections first and build them from scratch.
+
+    Raises:
+        RuntimeError: If the chunk collection has another vector size or contains vectors of
+            another embedding model.
+    """
+    chunks_name, pages_name = collection_names(collection)
+    if recreate:
+        for name in (chunks_name, pages_name):
+            if client.collection_exists(name):
+                client.delete_collection(name)
+
+    if not client.collection_exists(chunks_name):
+        client.create_collection(
+            chunks_name,
+            vectors_config=models.VectorParams(size=dim, distance=models.Distance.COSINE),
+        )
+    else:
+        vectors = client.get_collection(chunks_name).config.params.vectors
+        size = vectors.size if isinstance(vectors, models.VectorParams) else None
+        other_model = client.count(
+            chunks_name,
+            count_filter=models.Filter(
+                must_not=[match("metadata.embed_model", settings.embed_model)]
+            ),
+        ).count
+        if size != dim or other_model:
             raise RuntimeError(
-                f"Kolekcja {name!r} ma wektory o wymiarze {size}, a model embeddingów zwraca {dim}. "
-                "Zmieniono EMBED_MODEL? Uruchom ingest z --recreate."
+                f"Kolekcja {chunks_name!r} nie pasuje do EMBED_MODEL={settings.embed_model!r}. "
+                "Uruchom ingest z --recreate."
             )
-        return
-    client.create_collection(
-        collection_name=name,
-        vectors_config={DENSE: models.VectorParams(size=dim, distance=models.Distance.COSINE)},
-        # TODO(hybrid): sparse_vectors_config={"bm25": models.SparseVectorParams(
-        #     modifier=models.Modifier.IDF)}
-    )
-    # Indeksy payloadu przyspieszają filtrowanie po metadanych (metadata filtering).
-    # Tryb lokalny ich nie obsługuje (filtruje bez indeksu), więc tam je pomijamy.
-    if client.init_options.get("path") or client.init_options.get("location") == ":memory:":
-        return
-    for field_name in ("source", "chunking"):
-        client.create_payload_index(name, field_name, models.PayloadSchemaType.KEYWORD)
+
+    # Rodziców pobieramy tylko po id, więc ta kolekcja nie ma wektorów.
+    if not client.collection_exists(pages_name):
+        client.create_collection(pages_name, vectors_config={})
+
+    # Indeksy payloadu działają tylko na serwerze; tryb lokalny filtruje bez nich.
+    if settings.qdrant_url.startswith(("http://", "https://")):
+        client.create_payload_index(
+            chunks_name, "metadata.page_id", models.PayloadSchemaType.KEYWORD
+        )
+        for name in (chunks_name, pages_name):
+            client.create_payload_index(name, "metadata.source", models.PayloadSchemaType.KEYWORD)
+
+
+def upsert_pages(client: QdrantClient, collection: str, pages: list[Page]) -> None:
+    """Writes parents (without vectors), overwriting points with the same id.
+
+    Args:
+        client: Qdrant client.
+        collection: Name of the parents collection.
+        pages: Parents to write.
+    """
+    points = [
+        models.PointStruct(
+            id=page.id,
+            vector={},
+            payload={"page_content": page.markdown, "metadata": page.metadata},
+        )
+        for page in pages
+    ]
+    for i in range(0, len(points), UPSERT_BATCH):
+        client.upsert(collection, points=points[i : i + UPSERT_BATCH])
 
 
 def upsert_chunks(
     client: QdrantClient,
     collection: str,
-    chunks: list[Chunk],
+    chunks: list[Document],
     vectors: list[list[float]],
     embed_model: str,
 ) -> None:
-    """Zapisuje chunki z wektorami; tekst i metadane lądują w payloadzie."""
+    """Writes chunks with their vectors, overwriting points with the same id.
+
+    Args:
+        client: Qdrant client.
+        collection: Name of the chunks collection.
+        chunks: Chunks to write; each must have an `id`.
+        vectors: One vector per chunk, in the same order.
+        embed_model: Model name stored in metadata, checked by `ensure_collections`.
+
+    Raises:
+        ValueError: If `chunks` and `vectors` differ in length.
+    """
     points = [
         models.PointStruct(
             id=chunk.id,
-            vector={DENSE: vector},
-            payload={"text": chunk.text, "embed_model": embed_model, **chunk.metadata},
+            vector=vector,
+            payload={
+                "page_content": chunk.page_content,
+                "metadata": {**chunk.metadata, "embed_model": embed_model},
+            },
         )
         for chunk, vector in zip(chunks, vectors, strict=True)
     ]
-    for i in range(0, len(points), 256):
-        client.upsert(collection_name=collection, points=points[i : i + 256])
+    for i in range(0, len(points), UPSERT_BATCH):
+        client.upsert(collection, points=points[i : i + UPSERT_BATCH])
 
 
-def search(
-    client: QdrantClient,
-    collection: str,
-    vector: list[float],
-    k: int,
-    query_filter: models.Filter | None = None,
-) -> list[models.ScoredPoint]:
-    """Wyszukiwanie dense (najbliżsi sąsiedzi w przestrzeni embeddingów)."""
-    if not client.collection_exists(collection):
-        raise RuntimeError(f"Kolekcja {collection!r} nie istnieje. Uruchom najpierw: make ingest")
-    response = client.query_points(
-        collection_name=collection,
-        query=vector,
-        using=DENSE,
-        limit=k,
-        query_filter=query_filter,
-        with_payload=True,
+def delete_stale(client: QdrantClient, collection: str, source: str, keep_ids: list[str]) -> None:
+    """Deletes the points of a file that are not in its current version.
+
+    Args:
+        client: Qdrant client.
+        collection: Collection to clean.
+        source: File name (`metadata.source`).
+        keep_ids: Ids of the current points; empty deletes all points of the file.
+    """
+    client.delete(
+        collection,
+        points_selector=models.FilterSelector(
+            filter=models.Filter(
+                must=[match("metadata.source", source)],
+                must_not=[models.HasIdCondition(has_id=keep_ids)] if keep_ids else None,
+            )
+        ),
     )
-    return response.points
+
+
+def delete_missing_sources(
+    client: QdrantClient, collections: tuple[str, str], keep: list[str]
+) -> None:
+    """Deletes documents whose file name is not in `keep`.
+
+    Args:
+        client: Qdrant client.
+        collections: Collections to clean.
+        keep: File names that stay in the store.
+    """
+    selector = models.FilterSelector(
+        filter=models.Filter(
+            must_not=[models.FieldCondition(key="metadata.source", match=models.MatchAny(any=keep))]
+        )
+    )
+    for name in collections:
+        client.delete(name, points_selector=selector)

@@ -1,0 +1,133 @@
+"""CSV with any columns.
+
+1. Each row is a separate chunk in the form "header: value".
+2. A parent is a block of consecutive whole rows with the table title and header,
+   up to `PARENT_TOKENS` tokens.
+"""
+
+import csv
+import io
+from pathlib import Path
+
+from langchain_core.documents import Document
+from tokenizers import Tokenizer
+
+from rag.models import Page, build_chunks
+from rag.tokens import count_tokens
+
+PARENT_TOKENS = 512  # limit fragmentu tabeli dla LLM-a, razem z tytułem i nagłówkiem
+
+
+def read_csv(path: Path) -> tuple[list[str], list[list[str]]]:
+    """Reads a CSV file, detecting the delimiter (`,`, `;` or tab) and skipping a BOM.
+
+    Cells are stripped of whitespace and blank rows are skipped.
+
+    Args:
+        path: CSV file; the first row is the header.
+
+    Returns:
+        The header and the data rows.
+
+    Raises:
+        ValueError: If the file has no header or a row has a different number of columns.
+    """
+    text = path.read_text(encoding="utf-8-sig")
+    try:
+        dialect: type[csv.Dialect] | csv.Dialect = csv.Sniffer().sniff(
+            text[:2048], delimiters=",;\t"
+        )
+    except csv.Error:
+        dialect = csv.excel
+    reader = csv.reader(io.StringIO(text, newline=""), dialect)
+
+    header = [h.strip() for h in next(reader, [])]
+    if not any(header):
+        raise ValueError(f"{path.name}: pusty plik albo brak nagłówka")
+
+    rows: list[list[str]] = []
+    for row in reader:
+        if not any(cell.strip() for cell in row):
+            continue
+        if len(row) != len(header):
+            raise ValueError(
+                f"{path.name}, linia {reader.line_num}: {len(row)} kolumn zamiast {len(header)}"
+            )
+        rows.append([cell.strip() for cell in row])
+    return header, rows
+
+
+def row_to_text(title: str, header: list[str], values: list[str]) -> str:
+    """Turns a row into a self-contained sentence for embedding.
+
+    Args:
+        title: Table title.
+        header: Column names; underscores become spaces.
+        values: Row values; empty ones are skipped.
+
+    Returns:
+        Text like `"Title. Column: value. Column: value."`.
+    """
+    facts = ". ".join(
+        f"{name.replace('_', ' ')}: {value}"
+        for name, value in zip(header, values, strict=True)
+        if value
+    )
+    return f"{title}. {facts}."
+
+
+def to_csv_line(values: list[str]) -> str:
+    """Formats values as one CSV line, quoting them where needed.
+
+    Args:
+        values: Cell values.
+
+    Returns:
+        The line without a line terminator.
+    """
+    buffer = io.StringIO()
+    csv.writer(buffer, lineterminator="").writerow(values)  # sam doda cudzysłowy
+    return buffer.getvalue()
+
+
+def load_table(path: Path, tokenizer: Tokenizer) -> tuple[list[Page], list[Document]]:
+    """Loads a CSV: one chunk per row, parents made of row blocks up to `PARENT_TOKENS`.
+
+    A row is never split, so a row that alone exceeds the limit gets its own parent.
+
+    Args:
+        path: CSV file.
+        tokenizer: Tokenizer of the embedding model.
+
+    Returns:
+        The file's parents and chunks.
+
+    Raises:
+        ValueError: If the CSV is malformed (see `read_csv`).
+    """
+    header, rows = read_csv(path)
+    title = path.stem.replace("_", " ")
+    table_header = f"{title}\n\n{to_csv_line(header)}"
+
+    # Dokładamy wiersze, dopóki cały fragment mieści się w limicie. Wiersza nie przecinamy,
+    # więc taki, który sam przekracza limit, dostaje własnego rodzica.
+    groups: list[list[list[str]]] = []
+    markdowns: list[str] = []
+    for values in rows:
+        line = to_csv_line(values)
+        if groups:
+            candidate = f"{markdowns[-1]}\n{line}"
+            if count_tokens(candidate, tokenizer) <= PARENT_TOKENS:
+                groups[-1].append(values)
+                markdowns[-1] = candidate
+                continue
+        groups.append([values])
+        markdowns.append(f"{table_header}\n{line}")
+
+    pages: list[Page] = []
+    chunks: list[Document] = []
+    for number, (group, markdown) in enumerate(zip(groups, markdowns, strict=True), start=1):
+        page = Page(path.name, number, [], markdown, title)
+        pages.append(page)
+        chunks += build_chunks(page, [row_to_text(title, header, values) for values in group])
+    return pages, chunks
