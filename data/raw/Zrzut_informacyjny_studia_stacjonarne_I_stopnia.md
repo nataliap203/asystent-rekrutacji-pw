@@ -49,7 +49,7 @@ Komunikaty o wynikach kwalifikacji na studia stacjonarne zostaną ogłoszone i p
 - na kierunki studiów prowadzone w Warszawie*: 17 lipca 2026 r. do godz. 12:00, przedstawienie oryginałów dokumentów od 20 do 23 lipca,
 - na kierunki studiów prowadzone w PW Filia w Płocku: 23 lipca 2026 r. do godz. 13:00, przedstawienie oryginałów dokumentów od 24 do 28 lipca.** terminy dostarczania oryginałów wymaganych dokumentów na Wydział Architektury są inne, znajdują się w pliku *[Zasady i organizacja przyjęć na studia](https://www.pw.edu.pl/sites/default/files/2026-05/Studia%20stacjonarne%20I%20stopnia%20oraz%20jednolite%20studia%20magisterskie%202026_2027.pdf)*, w *[harmonogramie rekrutacji na studia stacjonarne I stopnia i jednolite stronie internetowej PW](https://www.pw.edu.pl/studia/harmonogram-rekrutacji-i-stopien-stacjonarne)* oraz na *[stronie internetowej Wydziału Architektury](https://www.arch.pw.edu.pl/Kandydaci)
 
-**Podstawowe informacje**
+#### **Podstawowe informacje**
 
 - Oryginały wymaganych dokumentów, wraz z kserokopiami, przedstawiają kandydaci, którzy otrzymają w systemie IRK jako status kwalifikacji zakwalifikowany.
 - Kandydaci, którzy do 13 lipca 2026 roku nie otrzymali jeszcze świadectw/dyplomów (dotyczy głównie posiadaczy matury International Baccalaureate (IB) lub European Baccalaureate (EB)), mogą w ich miejsce przedstawić kserokopię zaświadczenia o zdaniu egzaminu zawierającą oceny. W takim przypadku kandydat będzie immatrykulowany i otrzyma zaświadczenie o wpisie na listę studentów dopiero po przedstawieniu oryginału właściwego dokumentu. Status kwalifikacji w systemie IRK zmieni się wtedy na przyjęty.
@@ -58,7 +58,9 @@ Komunikaty o wynikach kwalifikacji na studia stacjonarne zostaną ogłoszone i p
 - Po przedstawieniu kompletu dokumentów, kandydat lub jego pełnomocnik podpisuje podanie o przyjęcie na studia i kandydat zostaje wpisany na listę studentów.
 - Nieprzedstawienie dokumentów w określonym terminie, bez względu na powód, oznacza rezygnację z podjęcia studiów, na które kandydat został zakwalifikowany w danym etapie przyjęć.
 - Wszyscy kandydaci na te studia anglojęzyczne, na których obowiązuje częściowa odpłatność, otrzymują do podpisania, podczas przedstawiania dokumentów, formularz oświadczenia o przyjęciu do wiadomości, że zajęcia na danych studiach anglojęzycznych są częściowo odpłatne i kandydat zobowiązuje się do wniesienia opłaty za pierwszy semestr studiów przed jego rozpoczęciem.
-- W celu usprawnienia obsługi kandydatów i uniknięcia długiego czasu oczekiwania na przedstawienie dokumentów, szczególnie na Wydziałach, na których będzie zakwalifikowana duża liczba kandydatów, komisje rekrutacyjne mogą ustalić szczegółowy harmonogram pracy i obsługi kandydatów.**Kandydaci z polskim świadectwem**
+- W celu usprawnienia obsługi kandydatów i uniknięcia długiego czasu oczekiwania na przedstawienie dokumentów, szczególnie na Wydziałach, na których będzie zakwalifikowana duża liczba kandydatów, komisje rekrutacyjne mogą ustalić szczegółowy harmonogram pracy i obsługi kandydatów.
+
+#### **Kandydaci z polskim świadectwem**
 
 Kandydaci posiadający świadectwo wydane w polskim systemie oświaty zobowiązani są do terminowego przedstawienia następujących dokumentów:
 
@@ -66,7 +68,9 @@ Kandydaci posiadający świadectwo wydane w polskim systemie oświaty zobowiąza
 - dokument tożsamości (do wglądu),
 - oryginał dyplomu potwierdzający uzyskanie kwalifikacji zawodowych na poziomie technika (w przypadku spełnienia formalności zgodnych z zasadami przyjęć),
 - oryginał dyplomu/zaświadczenia laureata/finalisty olimpiady lub konkursu (w przypadku spełnienia formalności zgodnych z zasadami przyjęć),
-- oryginał dokumentu świadczący o odpowiedniej znajomości języka angielskiego (w przypadku zakwalifikowania na studia w języku angielskim z uwzględnieniem deklaracji posiadania takiego dokumentu).**Kandydaci z zagranicznym świadectwem (innym niż dyplom IB/EB)**
+- oryginał dokumentu świadczący o odpowiedniej znajomości języka angielskiego (w przypadku zakwalifikowania na studia w języku angielskim z uwzględnieniem deklaracji posiadania takiego dokumentu).
+
+#### **Kandydaci z zagranicznym świadectwem (innym niż dyplom IB/EB)**
 
 - Kandydaci posiadający świadectwo wydane poza polskim systemem edukacji, inne niż dyplom International Baccalaureate lub European Baccalaureate, zobowiązani są do terminowego przedstawienia następujących dokumentów:
 - oryginał świadectwa ukończenia szkoły średniej (do wglądu),
@@ -77,7 +81,7 @@ Kandydaci posiadający świadectwo wydane w polskim systemie oświaty zobowiąza
 - oryginał dokumentu świadczący o odpowiedniej znajomości języka angielskiego (w przypadku zakwalifikowania na studia w języku angielskim z uwzględnieniem deklaracji posiadania takiego dokumentu),
 - decyzja kuratora oświaty lub pisemna informacja NAWA o świadectwie, potwierdzająca uprawnienie do ubiegania się o przyjęcie na studia***** (jeśli dotyczy).W szczególnych przypadkach komisja rekrutacyjna może wyrazić zgodę na przedstawienie decyzji kuratora oświaty (dokumentu nostryfikacyjnego) lub pisemnej informacji NAWA o świadectwie, jeśli są wymagane, w terminie późniejszym – jednak nie później niż przed podjęciem studiów. W takim przypadku kandydat zostanie wpisany na listę studentów dopiero po przedstawieniu tego dokumentu.
 
-**Kandydaci z dyplomem IB/EB**
+#### **Kandydaci z dyplomem IB/EB**
 
 Kandydaci posiadający dyplom International Baccalaureate lub European Baccalaureate zobowiązani są do terminowego przedstawienia następujących dokumentów:
 
@@ -112,30 +116,3 @@ Aktualna lista konkursów o indeks PW:
 - Wiedzy o Gospodarce Przestrzennej „Zaplanuj swoją przestrzeń” – więcej informacji
 - Wiedzy o Materiałach – więcej informacji
 - Zrównoważone Środowisko – więcej informacji
-
-### Niezbędnik kandydata, czyli co trzeba wiedzieć?
-    Do pobrania
-
-              [Zasady i organizacja przyjęć na studia](/sites/default/files/2026-05/Studia%20stacjonarne%20I%20stopnia%20oraz%20jednolite%20studia%20magisterskie%202026_2027.pdf)
-  (884.38 KB)
-
-          [Jak przeliczać punkty kwalifikacyjne?](/sites/default/files/2026-04/Zasady%20ustalania%20punkt%C3%B3w%20kwalifikacyjnych%202026_2027.pdf)
-  (254.47 KB)
-
-          [Jakie przedmioty zdawać na maturze i jakie mają wagi w rekrutacji?](/sites/default/files/2026-05/Przedmioty%20i%20wsp%C3%B3%C5%82czynniki%20wagowe%202026_2027.pdf)
-  (291.43 KB)
-
-          [Uznawane w rekrutacji dyplomy technika](/sites/default/files/2026-05/Kierunki%20studiowania%20oraz%20uznawane%20dyplomy%20potwierdzaj%C4%85ce%20uzyskanie%20kwalifikacji%20zawodowych%20na%20poziomie%20technika%202026_2027.pdf)
-  (251 KB)
-
-          [Certyfikaty potwierdzające znajomość języka angielskiego](/sites/default/files/2026-04/Certyfikaty%20potwierdzaj%C4%85ce%20znajomo%C5%9B%C4%87%20j%C4%99zyka%20angielskiego%202026_2027.pdf)
-  (147.2 KB)
-
-          [Uprawnienia uczestników olimpiad, konkursów i turniejów](/sites/default/files/2026-05/Uprawnienia%20uczestnik%C3%B3w%20olimpiad%2C%20konkurs%C3%B3w%20i%20turniej%C3%B3w%202026_2027.pdf)
-  (196.49 KB)
-
-          [Zgoda rodziców na podjęcie studiów przez osobę niepełnoletnią](/sites/default/files/2026-04/Zgoda%20rodzic%C3%B3w%20na%20podj%C4%99cie%20studi%C3%B3w%20przez%20osob%C4%99%20niepe%C5%82noletni%C4%85.%20Rekrutacja%20PW%202026_2027.pdf)
-  (164.75 KB)
-
-          [Upoważnienie do przekazania dokumentów w imieniu kandydata](/sites/default/files/2026-04/Upowa%C5%BCnienie%202026_2027.pdf)
-  (117.82 KB)

@@ -6,12 +6,17 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "httpx>=0.28.1",
-    "openai>=3.37.0",
+    "langchain-core>=1.8.5",
+    "langchain-openai>=1.8.5",
+    "langchain-qdrant>=1.1.0",
+    "mineru>=4.2.3",
+    "openai>=2.54.0",
     "pydantic>=2.14.1",
-    "pypdf>=6.21.2",
+    "pydantic-settings>=2.16.4",
     "python-dotenv>=1.2.4",
     "qdrant-client>=1.20.0",
     "rich>=15.0.0",
+    "tokenizers>=0.23.3",
 ]
 
 [project.scripts]
@@ -26,20 +31,26 @@ packages = ["src/rag"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py314"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
-# Długie napisy (prompty, komunikaty) zostawiamy w jednej linii; kod formatuje `ruff format`.
-# UP047: zostawiamy TypeVar zamiast składni `def f[T: ...]` (czytelniejsze dla początkujących).
-ignore = ["E501", "UP047"]
+extend-select = ["D"]  # docstringi w stylu Google
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"src/rag/ingest_new.py" = ["D"]
+"tests/*" = ["D"]  # test names describe what they check
+
+# [tool.ruff.lint]
+# select = ["E", "F", "I", "UP", "B"]
+# # Długie napisy (prompty, komunikaty) zostawiamy w jednej linii; kod formatuje `ruff format`.
+# # UP047: zostawiamy TypeVar zamiast składni `def f[T: ...]` (czytelniejsze dla początkujących).
+# ignore = ["E501", "UP047"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [dependency-groups]
-dev = [
-    "pytest>=9.1.1",
-    "ruff>=0.17.2",
-    "ty>=0.0.104",
-]
+dev = ["pytest>=9.1.1", "pytest-cov>=6.0.0", "ruff>=0.17.2", "ty>=0.0.104"]

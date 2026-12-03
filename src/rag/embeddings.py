@@ -1,39 +1,61 @@
-"""Embeddingi przez endpoint `/v1/embeddings` zgodny z OpenAI.
+"""Embeddings through an OpenAI-compatible endpoint, shared by ingest and retrieval."""
 
-Embedding zapytania i dokumentu liczymy INACZEJ: modele takie jak qwen3-embedding są trenowane
-asymetrycznie - zapytanie dostaje instrukcję opisującą zadanie, dokument nie. Pominięcie
-instrukcji zwykle obniża jakość retrievalu o kilka punktów procentowych.
-"""
-
-from __future__ import annotations
+from langchain_openai import OpenAIEmbeddings
 
 from rag.config import Settings
-from rag.llm import embed_client
-
-BATCH_SIZE = 32
-
-
-def embed_documents(texts: list[str], settings: Settings) -> list[list[float]]:
-    """Embeddingi dokumentów (chunków), wysyłane w paczkach po `BATCH_SIZE`."""
-    client = embed_client(settings)
-    vectors: list[list[float]] = []
-    for i in range(0, len(texts), BATCH_SIZE):
-        batch = texts[i : i + BATCH_SIZE]
-        response = client.embeddings.create(model=settings.embed_model, input=batch)
-        vectors += [item.embedding for item in response.data]
-    return vectors
 
 
 def format_query(query: str, instruction: str) -> str:
-    """Format zapytania zalecany dla qwen3-embedding: `Instruct: ...\\nQuery: ...`."""
+    r"""Formats a query as recommended for qwen3-embedding.
+
+    Args:
+        query: The user's question.
+        instruction: Task description; an empty string disables it.
+
+    Returns:
+        `"Instruct: {instruction}\nQuery: {query}"`, or the bare query without an instruction.
+    """
     if not instruction:
         return query
     return f"Instruct: {instruction}\nQuery: {query}"
 
 
-def embed_query(query: str, settings: Settings) -> list[float]:
-    """Embedding pojedynczego zapytania (z instrukcją, jeśli skonfigurowana)."""
-    client = embed_client(settings)
-    text = format_query(query, settings.embed_query_instruction)
-    response = client.embeddings.create(model=settings.embed_model, input=[text])
-    return response.data[0].embedding
+class InstructedEmbeddings(OpenAIEmbeddings):
+    """OpenAI embeddings that prepend an instruction to queries but not to documents.
+
+    Attributes:
+        query_instruction: Instruction added to every query; empty means none.
+    """
+
+    query_instruction: str = ""
+
+    def embed_query(self, text: str, **kwargs) -> list[float]:
+        """Embeds a query together with `query_instruction`.
+
+        Args:
+            text: The query.
+            **kwargs: Passed on to `OpenAIEmbeddings.embed_query`.
+
+        Returns:
+            The query vector.
+        """
+        return super().embed_query(format_query(text, self.query_instruction), **kwargs)
+
+
+def build_embeddings(settings: Settings) -> InstructedEmbeddings:
+    """Creates the embeddings client from the settings.
+
+    Args:
+        settings: Application settings (model, endpoint, key, query instruction).
+
+    Returns:
+        A configured `InstructedEmbeddings`.
+    """
+    return InstructedEmbeddings(
+        model=settings.embed_model,
+        base_url=settings.embed_base_url,
+        api_key=settings.embed_api_key,
+        query_instruction=settings.embed_query_instruction,
+        check_embedding_ctx_length=False,  # send text, not tokens (Ollama API)
+        chunk_size=32,  # texts per request
+    )
