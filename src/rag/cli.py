@@ -4,12 +4,16 @@ import argparse
 import logging
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from rich.console import Console
 from rich.logging import RichHandler
 from rich.markup import escape
 
 from rag.config import get_settings
+
+if TYPE_CHECKING:
+    from rag.retrieval import ParentRetriever
 
 console = Console()
 
@@ -43,11 +47,14 @@ def cmd_ingest(args: argparse.Namespace) -> None:
     )
 
 
-def cmd_search(args: argparse.Namespace) -> None:
-    """Runs `rag search`: prints the retrieved parents for each question.
+def build_retriever(args: argparse.Namespace) -> ParentRetriever:
+    """Creates the retriever from the settings and the `k`, `collection`, `source` arguments.
 
     Args:
-        args: Parsed arguments: `questions`, `k`, `collection`, `source`, `show_context`.
+        args: Parsed arguments of `search` or `ask`.
+
+    Returns:
+        A configured `ParentRetriever`.
 
     Raises:
         RuntimeError: If the chunk collection does not exist.
@@ -55,10 +62,8 @@ def cmd_search(args: argparse.Namespace) -> None:
     from qdrant_client import models
 
     from rag.embeddings import build_embeddings
-    from rag.models import Reference
     from rag.retrieval import ParentRetriever
     from rag.store import collection_names, get_client, match
-    from rag.tokens import count_tokens, load_tokenizer
 
     settings = get_settings()
     chunks_name, parents_name = collection_names(args.collection or settings.collection)
@@ -66,7 +71,7 @@ def cmd_search(args: argparse.Namespace) -> None:
     if not client.collection_exists(chunks_name):
         raise RuntimeError(f"Brak kolekcji {chunks_name!r}. Uruchom najpierw: make ingest")
 
-    retriever = ParentRetriever(
+    return ParentRetriever(
         client=client,
         embeddings=build_embeddings(settings),
         chunks_collection=chunks_name,
@@ -76,6 +81,19 @@ def cmd_search(args: argparse.Namespace) -> None:
         if args.source
         else None,
     )
+
+
+def cmd_search(args: argparse.Namespace) -> None:
+    """Runs `rag search`: prints the retrieved parents for each question.
+
+    Args:
+        args: Parsed arguments: `questions`, `k`, `collection`, `source`, `show_context`.
+    """
+    from rag.models import Reference
+    from rag.tokens import count_tokens, load_tokenizer
+
+    settings = get_settings()
+    retriever = build_retriever(args)
     tokenizer = load_tokenizer(settings.chunking.tokenizer)
     for question in args.questions:
         documents = retriever.invoke(question)
@@ -96,6 +114,41 @@ def cmd_search(args: argparse.Namespace) -> None:
                 console.print(escape(document.page_content))
         total = sum(count_tokens(d.page_content, tokenizer) for d in documents)
         console.print(f"[dim]Kontekst dla LLM-a: {total} tokenów[/]")
+
+
+def cmd_ask(args: argparse.Namespace) -> None:
+    """Runs `rag ask`: answers each question from the retrieved context, with citations.
+
+    Args:
+        args: Parsed arguments: `questions`, `k`, `collection`, `source`, `show_sources`.
+    """
+    from rag.generation import build_chain, build_llm
+    from rag.models import Reference
+
+    settings = get_settings()
+    chain = build_chain(build_retriever(args), build_llm(settings))
+    for question in args.questions:
+        result = chain.invoke(question)
+        console.rule(escape(question))
+        console.print(escape(result.answer), highlight=False)
+        console.print()
+        if result.answered_from_context:
+            console.print("[bold]Źródła:[/]")
+            for number, ref in result.cited_references:
+                console.print(escape(f"  [{number}] {ref.label}"), highlight=False)
+        else:
+            console.print("[dim]Odpowiedź bez cytatów (brak informacji w kontekście).[/]")
+        if args.show_sources:
+            cited = set(result.citations)
+            console.print("[dim]Pobrane przez retrieval:[/]")
+            for number, doc in enumerate(result.documents, start=1):
+                label = Reference.from_dict(doc.metadata["reference"]).label
+                mark = "✓" if number in cited else " "
+                console.print(
+                    escape(f"  {mark} [{number}] {label}")
+                    + f"  [dim](score {doc.metadata['score']:.3f})[/]",
+                    highlight=False,
+                )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -126,6 +179,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--source", help="szukaj tylko w pliku o tej nazwie")
     p.add_argument("--show-context", action="store_true", help="pokaż pełny tekst rodziców")
     p.set_defaults(func=cmd_search)
+
+    p = sub.add_parser("ask", help="odpowiedz na pytanie z cytatami (retrieval + LLM)")
+    p.add_argument("questions", nargs="+")
+    p.add_argument("-k", type=int, help="liczba rodziców w kontekście (domyślnie TOP_K)")
+    p.add_argument("--collection")
+    p.add_argument("--source", help="szukaj tylko w pliku o tej nazwie")
+    p.add_argument(
+        "--show-sources", action="store_true", help="pokaż wszystkie pobrane źródła ze score"
+    )
+    p.set_defaults(func=cmd_ask)
     return parser
 
 

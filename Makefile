@@ -4,7 +4,7 @@
 # Pierwsze uruchomienie:  make setup ollama pull up ingest
 # Na co dzień:            make ollama up, potem make search Q="..."
 
-.PHONY: help setup ollama pull up down check ingest search test lint format
+.PHONY: help setup ollama pull up down check ingest search ask test lint format
 
 DATA ?=
 Q ?=
@@ -46,6 +46,10 @@ ingest: ## indeksuje dokumenty z DATA_DIR (.env) albo DATA=ścieżka
 search: ## co znajduje retrieval: make search Q="..."
 	@test -n "$(Q)" || (echo 'Użycie: make search Q="Twoje pytanie"' && exit 1)
 	uv run rag search "$(Q)" $(ARGS)
+
+ask: ## odpowiedź z cytatami (retrieval + LLM): make ask Q="..."
+	@test -n "$(Q)" || (echo 'Użycie: make ask Q="Twoje pytanie"' && exit 1)
+	uv run rag ask "$(Q)" $(ARGS)
 
 # ---------------------------------------------------------------- jakość kodu
 
