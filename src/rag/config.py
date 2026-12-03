@@ -51,6 +51,10 @@ class Settings(BaseSettings):
     Attributes:
         llm_base_url: OpenAI-compatible endpoint of the LLM; fallback for `embed_base_url`.
         llm_api_key: API key for that endpoint; fallback for `embed_api_key`.
+        llm_model: Chat model that generates answers.
+        llm_temperature: Sampling temperature (0 for reproducible evaluation).
+        llm_reasoning_effort: `reasoning_effort` sent to the model (`"none"` turns off
+            thinking in qwen3.5); empty means the parameter is not sent.
         embed_base_url: OpenAI-compatible endpoint of the embedding model.
         embed_api_key: API key for that endpoint.
         embed_model: Embedding model name.
@@ -68,6 +72,9 @@ class Settings(BaseSettings):
 
     llm_base_url: str = "http://localhost:11434/v1"
     llm_api_key: str = "ollama"
+    llm_model: str = "qwen3.5:4b"
+    llm_temperature: float = Field(0.0, ge=0)
+    llm_reasoning_effort: str = "none"
     embed_base_url: str = ""
     embed_api_key: str = ""
     embed_model: str = "qwen3-embedding:0.6b"
