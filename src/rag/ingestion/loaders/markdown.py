@@ -14,11 +14,11 @@ from pathlib import Path
 from langchain_core.documents import Document
 from tokenizers import Tokenizer
 
-from rag.models import Page, build_chunks
+from rag.models import Parent, Reference, build_chunks
 from rag.tokens import count_tokens, split_tokens
 
 WHOLE_FILE_TOKENS = 1500
-PARENT_HEADING_LEVEL = 3  # nagłówki głębsze niż `###` nie tworzą nowego rodzica
+PARENT_HEADING_LEVEL = 3  # headings deeper than `###` do not start a new parent
 
 MD_HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 
@@ -96,7 +96,7 @@ def parent_headings(section: Section) -> tuple[tuple[int, str], ...]:
     return tuple(h for h in section.headings if h[0] <= PARENT_HEADING_LEVEL)
 
 
-def load_markdown(path: Path, tokenizer: Tokenizer) -> tuple[list[Page], list[Document]]:
+def load_markdown(path: Path, tokenizer: Tokenizer) -> tuple[list[Parent], list[Document]]:
     """Loads a Markdown file: parents by file or section, chunks per section with a prefix.
 
     Args:
@@ -116,24 +116,27 @@ def load_markdown(path: Path, tokenizer: Tokenizer) -> tuple[list[Page], list[Do
     if whole_file:
         groups = [sections]
     else:
-        # `groupby` łączy tylko sąsiednie sekcje, więc powtórzony nagłówek nie scali
-        # fragmentów z różnych miejsc pliku.
+        # `groupby` merges only adjacent sections, so a repeated heading does not join
+        # parts from different places in the file.
         groups = [list(group) for _, group in groupby(sections, key=parent_headings)]
 
-    pages: list[Page] = []
+    parents: list[Parent] = []
     chunks: list[Document] = []
     for number, group in enumerate(groups, start=1):
         if whole_file:
-            title, markdown = file_title, text
+            ref = Reference(path.name)
+            markdown = text
         else:
-            title = breadcrumb(parent_headings(group[0]), file_title)
+            headings = parent_headings(group[0])
+            ref = Reference(path.name, section=breadcrumb(headings, ""))
+            title = breadcrumb(headings, file_title)
             markdown = "\n\n".join([title, *(section.text for section in group)])
-        page = Page(path.name, number, [], markdown, title)
-        pages.append(page)
+        parent = Parent(ref, number, markdown)
+        parents.append(parent)
 
         texts: list[str] = []
         for section in group:
             prefix = breadcrumb(section.headings, file_title)
             texts += [f"{prefix}\n\n{part}" for part in split_tokens(section.text, tokenizer)]
-        chunks += build_chunks(page, texts)
-    return pages, chunks
+        chunks += build_chunks(parent, texts)
+    return parents, chunks

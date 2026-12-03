@@ -37,7 +37,7 @@ def cmd_ingest(args: argparse.Namespace) -> None:
         prune=args.prune,
     )
     console.print(
-        f"✅ Zaindeksowano {stats['chunks']} chunków i {stats['pages']} rodziców "
+        f"✅ Zaindeksowano {stats['chunks']} chunków i {stats['parents']} rodziców "
         f"z {stats['files']} plików do kolekcji [bold]{stats['collection']}[/] "
         f"w {stats['total_s']}s (embedding: {stats['embed_s']}s)"
     )
@@ -55,21 +55,22 @@ def cmd_search(args: argparse.Namespace) -> None:
     from qdrant_client import models
 
     from rag.embeddings import build_embeddings
-    from rag.retrieval import PageRetriever
+    from rag.models import Reference
+    from rag.retrieval import ParentRetriever
     from rag.store import collection_names, get_client, match
     from rag.tokens import count_tokens, load_tokenizer
 
     settings = get_settings()
-    chunks_name, pages_name = collection_names(args.collection or settings.collection)
+    chunks_name, parents_name = collection_names(args.collection or settings.collection)
     client = get_client(settings.qdrant_url)
     if not client.collection_exists(chunks_name):
         raise RuntimeError(f"Brak kolekcji {chunks_name!r}. Uruchom najpierw: make ingest")
 
-    retriever = PageRetriever(
+    retriever = ParentRetriever(
         client=client,
         embeddings=build_embeddings(settings),
         chunks_collection=chunks_name,
-        pages_collection=pages_name,
+        parents_collection=parents_name,
         k=args.k or settings.top_k,
         query_filter=models.Filter(must=[match("metadata.source", args.source)])
         if args.source
@@ -81,11 +82,11 @@ def cmd_search(args: argparse.Namespace) -> None:
         console.rule(question)
         for rank, document in enumerate(documents, start=1):
             meta = document.metadata
-            location = meta["title"] or f"strona {meta['page']} (źródła {meta['source_pages']})"
+            ref = Reference.from_dict(meta["reference"])
             tokens = count_tokens(document.page_content, tokenizer)
             # escape: „[1]” i fragmenty dokumentów rich wziąłby za znaczniki formatowania.
             console.print(
-                escape(f"[{rank}] {meta['source']}: {location}  ")
+                escape(f"[{rank}] {ref.label}  ")
                 + f"[dim](score {meta['score']:.3f}, chunk {meta['matched_chunk_index']}, "
                 f"{tokens} tokenów)[/]",
                 highlight=False,

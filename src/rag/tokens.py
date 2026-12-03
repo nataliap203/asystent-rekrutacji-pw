@@ -2,7 +2,7 @@
 
 from tokenizers import Tokenizer
 
-# Tokenizer tego samego modelu, który liczy embeddingi (EMBED_MODEL=qwen3-embedding:0.6b).
+# Tokenizer of the same model that computes the embeddings (EMBED_MODEL=qwen3-embedding:0.6b).
 TOKENIZER_NAME = "Qwen/Qwen3-Embedding-0.6B"
 CHUNK_TOKENS = 512
 OVERLAP_TOKENS = 75
@@ -50,16 +50,16 @@ def split_tokens(
         ValueError: If `overlap` is negative or not smaller than `size`.
     """
     if not 0 <= overlap < size:
-        raise ValueError("Wymagane 0 <= overlap < size")
+        raise ValueError("Required: 0 <= overlap < size")
 
-    # offsets[i] = (początek, koniec) i-tego tokena w oryginalnym tekście. Tniemy oryginał,
-    # zamiast dekodować tokeny, więc fragment jest dokładnym wycinkiem tekstu.
+    # offsets[i] = (start, end) of the i-th token in the original text. Slicing the original
+    # instead of decoding tokens makes each part an exact substring of the text.
     offsets = tokenizer.encode(text, add_special_tokens=False).offsets
 
     parts: list[str] = []
     for start in range(0, len(offsets), size - overlap):
         window = offsets[start : start + size]
         parts.append(text[window[0][0] : window[-1][1]])
-        if start + size >= len(offsets):  # reszta byłaby w całości zawarta w zakładce
+        if start + size >= len(offsets):  # the rest would lie entirely within the overlap
             break
     return parts

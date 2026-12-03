@@ -1,6 +1,6 @@
 """Format loaders; each returns the parents and chunks of one file.
 
-To add a format, write a module with a `(path, tokenizer) -> (pages, chunks)` function and
+To add a format, write a module with a `(path, tokenizer) -> (parents, chunks)` function and
 register it in `LOADERS`.
 """
 
@@ -12,12 +12,12 @@ from tokenizers import Tokenizer
 from rag.ingestion.loaders.markdown import load_markdown
 from rag.ingestion.loaders.pdf import load_pdf
 from rag.ingestion.loaders.table import load_table
-from rag.models import Page
+from rag.models import Parent
 
 LOADERS = {".pdf": load_pdf, ".md": load_markdown, ".csv": load_table}
 
 
-def load_document(path: Path, tokenizer: Tokenizer) -> tuple[list[Page], list[Document]]:
+def load_document(path: Path, tokenizer: Tokenizer) -> tuple[list[Parent], list[Document]]:
     """Loads a file with the loader matching its extension.
 
     Args:

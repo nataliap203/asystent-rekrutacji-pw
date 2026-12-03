@@ -68,7 +68,7 @@ def load_settings(env_file: str | None = ".env") -> Settings:
         embed_base_url=_env("EMBED_BASE_URL", llm_base_url),
         embed_api_key=_env("EMBED_API_KEY", _env("LLM_API_KEY", "ollama")),
         embed_model=_env("EMBED_MODEL", "qwen3-embedding:0.6b"),
-        # `os.getenv`, bo pusta wartość ma wyłączać instrukcję.
+        # `os.getenv`, because an empty value must disable the instruction.
         embed_query_instruction=os.getenv(
             "EMBED_QUERY_INSTRUCTION",
             "Given a question, retrieve passages from the documents that answer it",

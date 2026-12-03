@@ -18,7 +18,7 @@ from mineru.parser import parse
 from mineru.render import RenderMode
 from tokenizers import Tokenizer
 
-from rag.models import Page, build_chunks
+from rag.models import Parent, Reference, build_chunks
 from rag.tokens import split_tokens
 
 
@@ -37,7 +37,7 @@ def source_page_numbers(node: SourceNode) -> set[int]:
     return numbers
 
 
-def render_page(source: str, number: int, blocks: list[PlannedBlock]) -> Page | None:
+def render_page(source: str, number: int, blocks: list[PlannedBlock]) -> Parent | None:
     """Renders the blocks of one page into a single Markdown parent.
 
     Removed blocks and page furniture (headers, footers, page numbers) are skipped.
@@ -48,7 +48,7 @@ def render_page(source: str, number: int, blocks: list[PlannedBlock]) -> Page | 
         blocks: Planned blocks of the page.
 
     Returns:
-        The page, or None if it has no content.
+        The parent (its reference lists every source page), or None if it has no content.
     """
     parts: list[str] = []
     source_pages = {number}
@@ -64,10 +64,11 @@ def render_page(source: str, number: int, blocks: list[PlannedBlock]) -> Page | 
 
     if not parts:
         return None
-    return Page(source, number, sorted(source_pages), "\n\n".join(parts))
+    ref = Reference(source, pages=tuple(sorted(source_pages)))
+    return Parent(ref, number, "\n\n".join(parts))
 
 
-def render_pages(pdf_path: Path) -> list[Page]:
+def render_pages(pdf_path: Path) -> list[Parent]:
     """Parses a PDF with MinerU and renders its non-empty pages.
 
     Args:
@@ -84,7 +85,7 @@ def render_pages(pdf_path: Path) -> list[Page]:
     return [page for page in pages if page is not None]
 
 
-def load_pdf(path: Path, tokenizer: Tokenizer) -> tuple[list[Page], list[Document]]:
+def load_pdf(path: Path, tokenizer: Tokenizer) -> tuple[list[Parent], list[Document]]:
     """Loads a PDF: one parent per page, token-window chunks within each page.
 
     Args:
@@ -94,10 +95,10 @@ def load_pdf(path: Path, tokenizer: Tokenizer) -> tuple[list[Page], list[Documen
     Returns:
         The file's parents and chunks.
     """
-    pages = render_pages(path)
+    parents = render_pages(path)
     chunks = [
         chunk
-        for page in pages
-        for chunk in build_chunks(page, split_tokens(page.markdown, tokenizer))
+        for parent in parents
+        for chunk in build_chunks(parent, split_tokens(parent.markdown, tokenizer))
     ]
-    return pages, chunks
+    return parents, chunks

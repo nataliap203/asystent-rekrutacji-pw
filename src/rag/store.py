@@ -15,7 +15,7 @@ from langchain_core.documents import Document
 from qdrant_client import QdrantClient, models
 
 from rag.config import Settings
-from rag.models import Page
+from rag.models import Parent
 
 UPSERT_BATCH = 256
 
@@ -36,7 +36,7 @@ def get_client(url: str) -> QdrantClient:
         client = QdrantClient(path=url.removeprefix("local:"))
     else:
         client = QdrantClient(url=url, timeout=10)
-    atexit.register(client.close)  # tryb lokalny zapisuje dane i zwalnia blokadę
+    atexit.register(client.close)  # local mode flushes data and releases its lock
     return client
 
 
@@ -47,9 +47,9 @@ def collection_names(collection: str) -> tuple[str, str]:
         collection: Base collection name.
 
     Returns:
-        A `(chunks, pages)` pair, e.g. `("docs_chunks", "docs_pages")`.
+        A `(chunks, parents)` pair, e.g. `("docs_chunks", "docs_parents")`.
     """
-    return f"{collection}_chunks", f"{collection}_pages"
+    return f"{collection}_chunks", f"{collection}_parents"
 
 
 def match(key: str, value: str) -> models.FieldCondition:
@@ -81,9 +81,9 @@ def ensure_collections(
         RuntimeError: If the chunk collection has another vector size or contains vectors of
             another embedding model.
     """
-    chunks_name, pages_name = collection_names(collection)
+    chunks_name, parents_name = collection_names(collection)
     if recreate:
-        for name in (chunks_name, pages_name):
+        for name in (chunks_name, parents_name):
             if client.collection_exists(name):
                 client.delete_collection(name)
 
@@ -103,38 +103,38 @@ def ensure_collections(
         ).count
         if size != dim or other_model:
             raise RuntimeError(
-                f"Kolekcja {chunks_name!r} nie pasuje do EMBED_MODEL={settings.embed_model!r}. "
-                "Uruchom ingest z --recreate."
+                f"Collection {chunks_name!r} does not match EMBED_MODEL={settings.embed_model!r}. "
+                "Run ingest with --recreate."
             )
 
-    # Rodziców pobieramy tylko po id, więc ta kolekcja nie ma wektorów.
-    if not client.collection_exists(pages_name):
-        client.create_collection(pages_name, vectors_config={})
+    # Parents are fetched only by id, so this collection has no vectors.
+    if not client.collection_exists(parents_name):
+        client.create_collection(parents_name, vectors_config={})
 
-    # Indeksy payloadu działają tylko na serwerze; tryb lokalny filtruje bez nich.
+    # Payload indexes work only on a server; local mode filters without them.
     if settings.qdrant_url.startswith(("http://", "https://")):
         client.create_payload_index(
-            chunks_name, "metadata.page_id", models.PayloadSchemaType.KEYWORD
+            chunks_name, "metadata.parent_id", models.PayloadSchemaType.KEYWORD
         )
-        for name in (chunks_name, pages_name):
+        for name in (chunks_name, parents_name):
             client.create_payload_index(name, "metadata.source", models.PayloadSchemaType.KEYWORD)
 
 
-def upsert_pages(client: QdrantClient, collection: str, pages: list[Page]) -> None:
+def upsert_parents(client: QdrantClient, collection: str, parents: list[Parent]) -> None:
     """Writes parents (without vectors), overwriting points with the same id.
 
     Args:
         client: Qdrant client.
         collection: Name of the parents collection.
-        pages: Parents to write.
+        parents: Parents to write.
     """
     points = [
         models.PointStruct(
-            id=page.id,
+            id=parent.id,
             vector={},
-            payload={"page_content": page.markdown, "metadata": page.metadata},
+            payload={"page_content": parent.markdown, "metadata": parent.metadata},
         )
-        for page in pages
+        for parent in parents
     ]
     for i in range(0, len(points), UPSERT_BATCH):
         client.upsert(collection, points=points[i : i + UPSERT_BATCH])

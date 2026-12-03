@@ -56,6 +56,6 @@ def build_embeddings(settings: Settings) -> InstructedEmbeddings:
         base_url=settings.embed_base_url,
         api_key=settings.embed_api_key,
         query_instruction=settings.embed_query_instruction,
-        check_embedding_ctx_length=False,  # wysyłaj tekst, nie tokeny (API Ollamy)
-        chunk_size=32,  # liczba tekstów w jednym żądaniu
+        check_embedding_ctx_length=False,  # send text, not tokens (Ollama API)
+        chunk_size=32,  # texts per request
     )

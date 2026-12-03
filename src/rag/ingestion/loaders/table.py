@@ -12,10 +12,10 @@ from pathlib import Path
 from langchain_core.documents import Document
 from tokenizers import Tokenizer
 
-from rag.models import Page, build_chunks
+from rag.models import Parent, Reference, build_chunks
 from rag.tokens import count_tokens
 
-PARENT_TOKENS = 512  # limit fragmentu tabeli dla LLM-a, razem z tytułem i nagłówkiem
+PARENT_TOKENS = 512  # limit of a table block for the LLM, title and header included
 
 
 def read_csv(path: Path) -> tuple[list[str], list[list[str]]]:
@@ -43,7 +43,7 @@ def read_csv(path: Path) -> tuple[list[str], list[list[str]]]:
 
     header = [h.strip() for h in next(reader, [])]
     if not any(header):
-        raise ValueError(f"{path.name}: pusty plik albo brak nagłówka")
+        raise ValueError(f"{path.name}: empty file or missing header")
 
     rows: list[list[str]] = []
     for row in reader:
@@ -51,7 +51,7 @@ def read_csv(path: Path) -> tuple[list[str], list[list[str]]]:
             continue
         if len(row) != len(header):
             raise ValueError(
-                f"{path.name}, linia {reader.line_num}: {len(row)} kolumn zamiast {len(header)}"
+                f"{path.name}, line {reader.line_num}: {len(row)} columns instead of {len(header)}"
             )
         rows.append([cell.strip() for cell in row])
     return header, rows
@@ -86,11 +86,11 @@ def to_csv_line(values: list[str]) -> str:
         The line without a line terminator.
     """
     buffer = io.StringIO()
-    csv.writer(buffer, lineterminator="").writerow(values)  # sam doda cudzysłowy
+    csv.writer(buffer, lineterminator="").writerow(values)  # adds quotes where needed
     return buffer.getvalue()
 
 
-def load_table(path: Path, tokenizer: Tokenizer) -> tuple[list[Page], list[Document]]:
+def load_table(path: Path, tokenizer: Tokenizer) -> tuple[list[Parent], list[Document]]:
     """Loads a CSV: one chunk per row, parents made of row blocks up to `PARENT_TOKENS`.
 
     A row is never split, so a row that alone exceeds the limit gets its own parent.
@@ -109,11 +109,10 @@ def load_table(path: Path, tokenizer: Tokenizer) -> tuple[list[Page], list[Docum
     title = path.stem.replace("_", " ")
     table_header = f"{title}\n\n{to_csv_line(header)}"
 
-    # Dokładamy wiersze, dopóki cały fragment mieści się w limicie. Wiersza nie przecinamy,
-    # więc taki, który sam przekracza limit, dostaje własnego rodzica.
     groups: list[list[list[str]]] = []
     markdowns: list[str] = []
-    for values in rows:
+    first_rows: list[int] = []  # data row number (from 1) where each group starts
+    for row_number, values in enumerate(rows, start=1):
         line = to_csv_line(values)
         if groups:
             candidate = f"{markdowns[-1]}\n{line}"
@@ -123,11 +122,14 @@ def load_table(path: Path, tokenizer: Tokenizer) -> tuple[list[Page], list[Docum
                 continue
         groups.append([values])
         markdowns.append(f"{table_header}\n{line}")
+        first_rows.append(row_number)
 
-    pages: list[Page] = []
+    parents: list[Parent] = []
     chunks: list[Document] = []
-    for number, (group, markdown) in enumerate(zip(groups, markdowns, strict=True), start=1):
-        page = Page(path.name, number, [], markdown, title)
-        pages.append(page)
-        chunks += build_chunks(page, [row_to_text(title, header, values) for values in group])
-    return pages, chunks
+    blocks = zip(groups, markdowns, first_rows, strict=True)
+    for number, (group, markdown, first) in enumerate(blocks, start=1):
+        ref = Reference(path.name, rows=(first, first + len(group) - 1))
+        parent = Parent(ref, number, markdown)
+        parents.append(parent)
+        chunks += build_chunks(parent, [row_to_text(title, header, values) for values in group])
+    return parents, chunks
