@@ -1,33 +1,56 @@
-"""Settings loaded from the `.env` file and environment variables.
+"""Settings loaded from the `.env` file and environment variables (pydantic-settings).
 
-Only add settings that the system already uses.
+Variables set in the shell take precedence over `.env`; names are case-insensitive field names
+(`TOP_K` -> `top_k`). Unknown variables are ignored. Only add settings that the system
+already uses.
 """
 
-import os
-from dataclasses import dataclass
 from functools import lru_cache
+from typing import Self
 
-from dotenv import load_dotenv
-
-
-def _env(name: str, default: str) -> str:
-    """Reads an environment variable.
-
-    Args:
-        name: Variable name.
-        default: Value used when the variable is unset or empty.
-
-    Returns:
-        The variable's value or `default`.
-    """
-    return os.getenv(name) or default
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-@dataclass(frozen=True)
-class Settings:
-    """Application settings; field names match the variables in `.env`.
+class Chunking(BaseModel):
+    """How documents are split into parents and chunks; changing it needs a re-ingest.
 
     Attributes:
+        tokenizer: Hugging Face tokenizer of the embedding model, used to count tokens.
+        chunk_tokens: Maximum tokens in a chunk (PDF and MD; the MD heading prefix is extra).
+        overlap_tokens: Tokens shared by consecutive chunks of one text.
+        md_whole_file_tokens: An MD file up to this many tokens is a single parent.
+        md_parent_heading_level: In longer MD files, headings down to this level start a
+            new parent (3 = `###`).
+        csv_parent_tokens: Maximum tokens of a CSV parent (title and header included).
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    tokenizer: str = "Qwen/Qwen3-Embedding-0.6B"
+    chunk_tokens: int = Field(512, gt=0)
+    overlap_tokens: int = Field(75, ge=0)
+    md_whole_file_tokens: int = Field(1500, gt=0)
+    md_parent_heading_level: int = Field(3, ge=1, le=6)
+    csv_parent_tokens: int = Field(512, gt=0)
+
+    @model_validator(mode="after")
+    def _check_overlap(self) -> Self:
+        if self.overlap_tokens >= self.chunk_tokens:
+            raise ValueError("OVERLAP_TOKENS must be smaller than CHUNK_TOKENS")
+        return self
+
+
+class Settings(BaseSettings):
+    """Application settings; field names match the variables in `.env`.
+
+    Nested fields use `__`: `CHUNKING__CHUNK_TOKENS=512` sets `chunking.chunk_tokens`.
+    A plain `CHUNKING` variable would be read as JSON of the whole section, so it must not be
+    set to anything else.
+
+    Attributes:
+        llm_base_url: OpenAI-compatible endpoint of the LLM; fallback for `embed_base_url`.
+        llm_api_key: API key for that endpoint; fallback for `embed_api_key`.
         embed_base_url: OpenAI-compatible endpoint of the embedding model.
         embed_api_key: API key for that endpoint.
         embed_model: Embedding model name.
@@ -36,16 +59,35 @@ class Settings:
         qdrant_url: `http://...`, `local:./.qdrant` or `:memory:`.
         collection: Prefix of the collection names.
         top_k: Default number of parents returned by retrieval.
+        chunking: Splitting into parents and chunks.
     """
 
-    embed_base_url: str
-    embed_api_key: str
-    embed_model: str
-    embed_query_instruction: str
-    data_dir: str
-    qdrant_url: str
-    collection: str
-    top_k: int
+    model_config = SettingsConfigDict(
+        env_file=".env", env_nested_delimiter="__", extra="ignore", frozen=True
+    )
+
+    llm_base_url: str = "http://localhost:11434/v1"
+    llm_api_key: str = "ollama"
+    embed_base_url: str = ""
+    embed_api_key: str = ""
+    embed_model: str = "qwen3-embedding:0.6b"
+    embed_query_instruction: str = (
+        "Given a question, retrieve passages from the documents that answer it"
+    )
+    data_dir: str = "data/raw"
+    qdrant_url: str = "http://localhost:6333"
+    collection: str = "docs"
+    top_k: int = Field(5, gt=0)
+    chunking: Chunking = Chunking()
+
+    @model_validator(mode="after")
+    def _embed_fallback(self) -> Self:
+        # Empty embedding endpoint/key means "same as the LLM" (the default setup with Ollama).
+        if not self.embed_base_url:
+            object.__setattr__(self, "embed_base_url", self.llm_base_url)
+        if not self.embed_api_key:
+            object.__setattr__(self, "embed_api_key", self.llm_api_key)
+        return self
 
 
 def load_settings(env_file: str | None = ".env") -> Settings:
@@ -58,26 +100,10 @@ def load_settings(env_file: str | None = ".env") -> Settings:
         The loaded settings.
 
     Raises:
-        ValueError: If `TOP_K` is not an integer.
+        pydantic.ValidationError: If a value has a wrong type or is out of range
+            (a subclass of `ValueError`).
     """
-    if env_file:
-        load_dotenv(env_file, override=False)
-
-    llm_base_url = _env("LLM_BASE_URL", "http://localhost:11434/v1")
-    return Settings(
-        embed_base_url=_env("EMBED_BASE_URL", llm_base_url),
-        embed_api_key=_env("EMBED_API_KEY", _env("LLM_API_KEY", "ollama")),
-        embed_model=_env("EMBED_MODEL", "qwen3-embedding:0.6b"),
-        # `os.getenv`, because an empty value must disable the instruction.
-        embed_query_instruction=os.getenv(
-            "EMBED_QUERY_INSTRUCTION",
-            "Given a question, retrieve passages from the documents that answer it",
-        ),
-        data_dir=_env("DATA_DIR", "data/raw"),
-        qdrant_url=_env("QDRANT_URL", "http://localhost:6333"),
-        collection=_env("COLLECTION", "docs"),
-        top_k=int(_env("TOP_K", "5")),
-    )
+    return Settings(_env_file=env_file)  # type: ignore[call-arg]
 
 
 @lru_cache(maxsize=1)

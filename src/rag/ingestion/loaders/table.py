@@ -2,7 +2,7 @@
 
 1. Each row is a separate chunk in the form "header: value".
 2. A parent is a block of consecutive whole rows with the table title and header,
-   up to `PARENT_TOKENS` tokens.
+   up to `Chunking.csv_parent_tokens` tokens.
 """
 
 import csv
@@ -12,10 +12,9 @@ from pathlib import Path
 from langchain_core.documents import Document
 from tokenizers import Tokenizer
 
+from rag.config import Chunking
 from rag.models import Parent, Reference, build_chunks
 from rag.tokens import count_tokens
-
-PARENT_TOKENS = 512  # limit of a table block for the LLM, title and header included
 
 
 def read_csv(path: Path) -> tuple[list[str], list[list[str]]]:
@@ -90,14 +89,17 @@ def to_csv_line(values: list[str]) -> str:
     return buffer.getvalue()
 
 
-def load_table(path: Path, tokenizer: Tokenizer) -> tuple[list[Parent], list[Document]]:
-    """Loads a CSV: one chunk per row, parents made of row blocks up to `PARENT_TOKENS`.
+def load_table(
+    path: Path, tokenizer: Tokenizer, chunking: Chunking
+) -> tuple[list[Parent], list[Document]]:
+    """Loads a CSV: one chunk per row, parents made of row blocks up to `csv_parent_tokens`.
 
     A row is never split, so a row that alone exceeds the limit gets its own parent.
 
     Args:
         path: CSV file.
         tokenizer: Tokenizer of the embedding model.
+        chunking: Split settings; `csv_parent_tokens` is used.
 
     Returns:
         The file's parents and chunks.
@@ -116,7 +118,7 @@ def load_table(path: Path, tokenizer: Tokenizer) -> tuple[list[Parent], list[Doc
         line = to_csv_line(values)
         if groups:
             candidate = f"{markdowns[-1]}\n{line}"
-            if count_tokens(candidate, tokenizer) <= PARENT_TOKENS:
+            if count_tokens(candidate, tokenizer) <= chunking.csv_parent_tokens:
                 groups[-1].append(values)
                 markdowns[-1] = candidate
                 continue

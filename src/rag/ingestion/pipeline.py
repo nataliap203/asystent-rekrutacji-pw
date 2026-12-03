@@ -104,7 +104,7 @@ def ingest(
 
     client = client or get_client(settings.qdrant_url)
     embeddings = embeddings or build_embeddings(settings)
-    tokenizer = tokenizer or load_tokenizer()
+    tokenizer = tokenizer or load_tokenizer(settings.chunking.tokenizer)
 
     # A probe call checks the embedding server before anything is parsed or deleted.
     dim = len(embeddings.embed_documents(["dimension"])[0])
@@ -114,7 +114,7 @@ def ingest(
     parent_count = chunk_count = 0
     embed_s = 0.0
     for path in files:
-        parents, chunks = load_document(path, tokenizer)
+        parents, chunks = load_document(path, tokenizer, settings.chunking)
 
         t1 = time.perf_counter()
         vectors = embeddings.embed_documents([c.page_content for c in chunks]) if chunks else []

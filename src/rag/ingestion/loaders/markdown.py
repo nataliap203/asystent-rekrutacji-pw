@@ -1,7 +1,8 @@
 """Markdown split by headings.
 
-1. The parent is the whole file if it has at most `WHOLE_FILE_TOKENS` tokens. Otherwise it is
-   a section down to `PARENT_HEADING_LEVEL` together with its subsections.
+1. The parent is the whole file if it has at most `Chunking.md_whole_file_tokens` tokens.
+   Otherwise it is a section down to `Chunking.md_parent_heading_level` together with its
+   subsections.
 2. Each section is split separately and every chunk gets its heading path as a prefix.
    The prefix does not count towards the chunk's token limit.
 """
@@ -14,11 +15,9 @@ from pathlib import Path
 from langchain_core.documents import Document
 from tokenizers import Tokenizer
 
+from rag.config import Chunking
 from rag.models import Parent, Reference, build_chunks
 from rag.tokens import count_tokens, split_tokens
-
-WHOLE_FILE_TOKENS = 1500
-PARENT_HEADING_LEVEL = 3  # headings deeper than `###` do not start a new parent
 
 MD_HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 
@@ -82,26 +81,30 @@ def breadcrumb(headings: tuple[tuple[int, str], ...], fallback: str) -> str:
     return " > ".join(title for _, title in headings) or fallback
 
 
-def parent_headings(section: Section) -> tuple[tuple[int, str], ...]:
-    """Returns the section's headings down to `PARENT_HEADING_LEVEL`.
+def parent_headings(section: Section, max_level: int) -> tuple[tuple[int, str], ...]:
+    """Returns the section's headings down to `max_level`.
 
     Sections with equal results belong to the same parent.
 
     Args:
         section: A section.
+        max_level: Deepest heading level that starts a new parent.
 
     Returns:
         The truncated heading path.
     """
-    return tuple(h for h in section.headings if h[0] <= PARENT_HEADING_LEVEL)
+    return tuple(h for h in section.headings if h[0] <= max_level)
 
 
-def load_markdown(path: Path, tokenizer: Tokenizer) -> tuple[list[Parent], list[Document]]:
+def load_markdown(
+    path: Path, tokenizer: Tokenizer, chunking: Chunking
+) -> tuple[list[Parent], list[Document]]:
     """Loads a Markdown file: parents by file or section, chunks per section with a prefix.
 
     Args:
         path: Markdown file.
         tokenizer: Tokenizer of the embedding model.
+        chunking: Split settings; `md_*`, `chunk_tokens` and `overlap_tokens` are used.
 
     Returns:
         The file's parents and chunks; both empty if the file has no content.
@@ -112,13 +115,16 @@ def load_markdown(path: Path, tokenizer: Tokenizer) -> tuple[list[Parent], list[
         return [], []
 
     file_title = path.stem.replace("_", " ")
-    whole_file = count_tokens(text, tokenizer) <= WHOLE_FILE_TOKENS
+    level = chunking.md_parent_heading_level
+    whole_file = count_tokens(text, tokenizer) <= chunking.md_whole_file_tokens
     if whole_file:
         groups = [sections]
     else:
         # `groupby` merges only adjacent sections, so a repeated heading does not join
         # parts from different places in the file.
-        groups = [list(group) for _, group in groupby(sections, key=parent_headings)]
+        groups = [
+            list(group) for _, group in groupby(sections, key=lambda s: parent_headings(s, level))
+        ]
 
     parents: list[Parent] = []
     chunks: list[Document] = []
@@ -127,7 +133,7 @@ def load_markdown(path: Path, tokenizer: Tokenizer) -> tuple[list[Parent], list[
             ref = Reference(path.name)
             markdown = text
         else:
-            headings = parent_headings(group[0])
+            headings = parent_headings(group[0], level)
             ref = Reference(path.name, section=breadcrumb(headings, ""))
             title = breadcrumb(headings, file_title)
             markdown = "\n\n".join([title, *(section.text for section in group)])
@@ -137,6 +143,9 @@ def load_markdown(path: Path, tokenizer: Tokenizer) -> tuple[list[Parent], list[
         texts: list[str] = []
         for section in group:
             prefix = breadcrumb(section.headings, file_title)
-            texts += [f"{prefix}\n\n{part}" for part in split_tokens(section.text, tokenizer)]
+            parts = split_tokens(
+                section.text, tokenizer, chunking.chunk_tokens, chunking.overlap_tokens
+            )
+            texts += [f"{prefix}\n\n{part}" for part in parts]
         chunks += build_chunks(parent, texts)
     return parents, chunks

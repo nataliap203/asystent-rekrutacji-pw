@@ -18,6 +18,7 @@ from mineru.parser import parse
 from mineru.render import RenderMode
 from tokenizers import Tokenizer
 
+from rag.config import Chunking
 from rag.models import Parent, Reference, build_chunks
 from rag.tokens import split_tokens
 
@@ -85,20 +86,24 @@ def render_pages(pdf_path: Path) -> list[Parent]:
     return [page for page in pages if page is not None]
 
 
-def load_pdf(path: Path, tokenizer: Tokenizer) -> tuple[list[Parent], list[Document]]:
+def load_pdf(
+    path: Path, tokenizer: Tokenizer, chunking: Chunking
+) -> tuple[list[Parent], list[Document]]:
     """Loads a PDF: one parent per page, token-window chunks within each page.
 
     Args:
         path: PDF file.
         tokenizer: Tokenizer of the embedding model.
+        chunking: Split settings; `chunk_tokens` and `overlap_tokens` are used.
 
     Returns:
         The file's parents and chunks.
     """
     parents = render_pages(path)
+    size, overlap = chunking.chunk_tokens, chunking.overlap_tokens
     chunks = [
         chunk
         for parent in parents
-        for chunk in build_chunks(parent, split_tokens(parent.markdown, tokenizer))
+        for chunk in build_chunks(parent, split_tokens(parent.markdown, tokenizer, size, overlap))
     ]
     return parents, chunks

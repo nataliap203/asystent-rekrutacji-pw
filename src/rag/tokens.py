@@ -2,19 +2,17 @@
 
 from tokenizers import Tokenizer
 
-# Tokenizer of the same model that computes the embeddings (EMBED_MODEL=qwen3-embedding:0.6b).
-TOKENIZER_NAME = "Qwen/Qwen3-Embedding-0.6B"
-CHUNK_TOKENS = 512
-OVERLAP_TOKENS = 75
 
+def load_tokenizer(name: str) -> Tokenizer:
+    """Loads a tokenizer from the Hugging Face Hub (cached locally).
 
-def load_tokenizer() -> Tokenizer:
-    """Loads the embedding model's tokenizer from the Hugging Face Hub (cached locally).
+    Args:
+        name: Hub name; should match the embedding model (`Chunking.tokenizer`).
 
     Returns:
-        The tokenizer named by `TOKENIZER_NAME`.
+        The tokenizer.
     """
-    return Tokenizer.from_pretrained(TOKENIZER_NAME)
+    return Tokenizer.from_pretrained(name)
 
 
 def count_tokens(text: str, tokenizer: Tokenizer) -> int:
@@ -30,9 +28,7 @@ def count_tokens(text: str, tokenizer: Tokenizer) -> int:
     return len(tokenizer.encode(text, add_special_tokens=False).ids)
 
 
-def split_tokens(
-    text: str, tokenizer: Tokenizer, size: int = CHUNK_TOKENS, overlap: int = OVERLAP_TOKENS
-) -> list[str]:
+def split_tokens(text: str, tokenizer: Tokenizer, size: int, overlap: int) -> list[str]:
     """Splits a text with a sliding window over its tokens.
 
     The parts are exact slices of the original text (cut by token offsets), not decoded tokens.

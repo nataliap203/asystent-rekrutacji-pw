@@ -76,7 +76,7 @@ def cmd_search(args: argparse.Namespace) -> None:
         if args.source
         else None,
     )
-    tokenizer = load_tokenizer()
+    tokenizer = load_tokenizer(settings.chunking.tokenizer)
     for question in args.questions:
         documents = retriever.invoke(question)
         console.rule(question)
