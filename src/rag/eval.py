@@ -9,10 +9,11 @@ Each source is therefore first resolved to the stored parents that contain it
 (`resolve_sources`), so the golden set does not depend on the chunking settings.
 
 Retrieval metrics (questions with `source_ids`; k counts parents):
-- recall@k: share of the expected sources contained in the top k parents,
-- complete@k: whether all expected sources are there (largest k only),
-- mrr: 1 / rank of the first relevant parent, 0 if there is none,
-- ctx_tokens: size of the retrieved context (all questions); read recall next to this cost.
+- recall@k: share of the expected sources contained in the top k parents. For k above `top_k` it
+  shows what a larger context or reranking could gain; the model does not see those parents,
+- complete@k: whether all expected sources are in the context (k = `top_k`),
+- mrr: 1 / rank of the first relevant parent in the context, 0 if there is none,
+- ctx_tokens: size of the context (all questions); read recall next to this cost.
 
 Generation metrics:
 - refusal_ok: behavior matches `expected` (see `behavior_ok`),
@@ -247,30 +248,51 @@ def behavior_ok(
     return bool(citation_hit)
 
 
+def cutoffs(top_k: int) -> list[int]:
+    """Returns the k values for recall: 1, 3, 5, 10 and `top_k`.
+
+    Args:
+        top_k: Number of parents in the context.
+
+    Returns:
+        Ascending cut-offs.
+    """
+    return sorted({1, 3, 5, 10, top_k})
+
+
 def retrieval_metrics(
-    documents: list[Document], item: GoldItem, resolved: dict[str, set[str]], ks: list[int]
+    context: list[Document],
+    ranking: list[Document],
+    item: GoldItem,
+    resolved: dict[str, set[str]],
+    top_k: int,
 ) -> dict[str, Any]:
     """Computes the retrieval metrics of one question.
 
     Args:
-        documents: Retrieved parents, best first.
+        context: Parents given to the model (up to `top_k`), best first.
+        ranking: Longer ranking, used only for recall with k above `top_k`.
         item: The question.
         resolved: Result of `resolve_sources`.
-        ks: Cut-offs for recall; `complete@k` uses the largest one.
+        top_k: Number of parents in the context.
 
     Returns:
-        The metrics and `missing_sources` (for error analysis); empty without `source_ids`.
+        The metrics and `missing_sources`, the expected sources that are not in the context (for
+        error analysis); empty without `source_ids`.
     """
     if not item.source_ids:
         return {}
-    retrieved = [str(doc.id) for doc in documents]
+    context_ids = [str(doc.id) for doc in context]
+    ranking_ids = [str(doc.id) for doc in ranking]
     relevant = [resolved[sid] for sid in item.source_ids]
-    top = set(retrieved[: max(ks)])
-    missing = [sid for sid in item.source_ids if not resolved[sid] & top]
+    missing = [sid for sid in item.source_ids if resolved[sid].isdisjoint(context_ids)]
     return {
-        **{f"recall@{k}": recall_at_k(retrieved, relevant, k) for k in ks},
-        f"complete@{max(ks)}": not missing,
-        "mrr": reciprocal_rank(retrieved, relevant),
+        **{
+            f"recall@{k}": recall_at_k(context_ids if k <= top_k else ranking_ids, relevant, k)
+            for k in cutoffs(top_k)
+        },
+        f"complete@{top_k}": not missing,
+        "mrr": reciprocal_rank(context_ids, relevant),
         "missing_sources": missing,
     }
 
@@ -306,18 +328,6 @@ def generation_metrics(
 # ------------------------------------------------------------------------------------- run
 
 
-def cutoffs(top_k: int) -> list[int]:
-    """Returns the k values for recall: 1, 3 and 5 below `top_k`, and `top_k` itself.
-
-    Args:
-        top_k: Number of retrieved parents.
-
-    Returns:
-        Ascending cut-offs.
-    """
-    return [k for k in (1, 3, 5) if k < top_k] + [top_k]
-
-
 def evaluate(
     items: Iterable[GoldItem],
     resolved: dict[str, set[str]],
@@ -328,21 +338,21 @@ def evaluate(
 ) -> dict[str, Any]:
     """Runs the questions and computes all metrics.
 
-    With `chain`, retrieval is measured on the documents the model actually received. A failed
-    LLM call does not stop the run: the row gets `error` and only retrieval metrics.
+    With `chain`, the context is what the model actually received. A failed LLM call does not
+    stop the run: the row gets `error` and only retrieval metrics.
 
     Args:
         items: Questions (may be wrapped in a progress bar).
         resolved: Result of `resolve_sources`.
-        retriever: Retriever returning up to `top_k` parents; the chain should use the same one.
+        retriever: Retriever returning at least `max(cutoffs(top_k))` parents.
         tokenizer: Tokenizer for `ctx_tokens`.
-        top_k: Number of retrieved parents.
-        chain: Result of `build_chain`; None evaluates retrieval only.
+        top_k: Number of parents in the context.
+        chain: Result of `build_chain` with a retriever limited to `top_k` parents; None evaluates
+            retrieval only.
 
     Returns:
         `rows` (one per question), `summary`, `by_expected` and `by_category`.
     """
-    ks = cutoffs(top_k)
     rows: list[dict[str, Any]] = []
     for item in items:
         row: dict[str, Any] = {
@@ -353,52 +363,52 @@ def evaluate(
             "expected": item.expected,
         }
         rows.append(row)
-        if chain is None:
-            documents = retriever.invoke(item.question)
-        else:
+        try:
+            ranking = retriever.invoke(item.question)
+        except OpenAIError as err:  # the embedding endpoint
+            if chain is None:
+                raise
+            row["error"] = f"{type(err).__name__}: {err}"
+            continue
+        context = ranking[:top_k]
+        if chain is not None:
             start = time.perf_counter()
             try:
                 result = chain.invoke(item.question)
             except OpenAIError as err:
                 row["error"] = f"{type(err).__name__}: {err}"
-                try:
-                    documents = retriever.invoke(item.question)
-                except OpenAIError:  # the embedding endpoint is down too
-                    continue
             else:
-                documents = result.documents
+                context = result.documents
                 row |= {
                     "answer": result.answer,
                     "citations": result.citations,
                     "latency_s": round(time.perf_counter() - start, 2),
                     **generation_metrics(result, item, resolved),
                 }
-        row["retrieved"] = [
-            Reference.from_dict(doc.metadata["reference"]).label for doc in documents
-        ]
-        row["ctx_tokens"] = sum(count_tokens(doc.page_content, tokenizer) for doc in documents)
-        row |= retrieval_metrics(documents, item, resolved, ks)
+        row["retrieved"] = [Reference.from_dict(doc.metadata["reference"]).label for doc in context]
+        row["ctx_tokens"] = sum(count_tokens(doc.page_content, tokenizer) for doc in context)
+        row |= retrieval_metrics(context, ranking, item, resolved, top_k)
     return {
         "rows": rows,
-        "summary": summarize(rows, ks),
-        "by_expected": summarize_by(rows, "expected", ks),
-        "by_category": summarize_by(rows, "category", ks),
+        "summary": summarize(rows, top_k),
+        "by_expected": summarize_by(rows, "expected", top_k),
+        "by_category": summarize_by(rows, "category", top_k),
     }
 
 
-def summarize(rows: list[dict[str, Any]], ks: list[int]) -> dict[str, Any]:
+def summarize(rows: list[dict[str, Any]], top_k: int) -> dict[str, Any]:
     """Averages the metrics over the questions they apply to.
 
     Args:
         rows: Rows from `evaluate`.
-        ks: Cut-offs used in the run.
+        top_k: Number of parents in the context.
 
     Returns:
         Number of `questions` and `errors`, then the means (None if a metric never applies).
     """
     metrics = [
-        *(f"recall@{k}" for k in ks),
-        f"complete@{max(ks)}",
+        *(f"recall@{k}" for k in cutoffs(top_k)),
+        f"complete@{top_k}",
         "mrr",
         "ctx_tokens",
         "refusal_ok",
@@ -417,19 +427,19 @@ def summarize(rows: list[dict[str, Any]], ks: list[int]) -> dict[str, Any]:
     return summary
 
 
-def summarize_by(rows: list[dict[str, Any]], key: str, ks: list[int]) -> dict[str, dict[str, Any]]:
+def summarize_by(rows: list[dict[str, Any]], key: str, top_k: int) -> dict[str, dict[str, Any]]:
     """Summarizes groups of questions separately.
 
     Args:
         rows: Rows from `evaluate`.
         key: Row field to group by: `"expected"` or `"category"`.
-        ks: Cut-offs used in the run.
+        top_k: Number of parents in the context.
 
     Returns:
         A summary per group, sorted by group name.
     """
     names = sorted({row[key] for row in rows})
-    return {name: summarize([row for row in rows if row[key] == name], ks) for name in names}
+    return {name: summarize([row for row in rows if row[key] == name], top_k) for name in names}
 
 
 # ---------------------------------------------------------------------------------- output

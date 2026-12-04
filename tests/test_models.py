@@ -2,7 +2,8 @@
 
 import pytest
 
-from rag.models import Parent, Reference, build_chunks
+from rag.ingestion.chunking import build_chunks
+from rag.models import Parent, Reference
 
 
 @pytest.mark.parametrize(
