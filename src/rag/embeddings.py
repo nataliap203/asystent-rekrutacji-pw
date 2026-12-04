@@ -58,4 +58,5 @@ def build_embeddings(settings: Settings) -> InstructedEmbeddings:
         query_instruction=settings.embed_query_instruction,
         check_embedding_ctx_length=False,  # send text, not tokens (Ollama API)
         chunk_size=32,  # texts per request
+        max_retries=settings.max_retries,
     )

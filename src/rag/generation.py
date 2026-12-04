@@ -131,7 +131,7 @@ def build_llm(settings: Settings) -> ChatOpenAI:
         api_key=settings.llm_api_key,
         temperature=settings.llm_temperature,
         reasoning_effort=settings.llm_reasoning_effort or None,
-        max_retries=0,  # with a local Ollama, retries only delay the error
+        max_retries=settings.max_retries,
         # The API is otherwise inferred from the model name; Ollama and Gemini need
         # Chat Completions.
         use_responses_api=False,

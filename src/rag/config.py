@@ -55,6 +55,8 @@ class Settings(BaseSettings):
         llm_temperature: Sampling temperature (0 for reproducible evaluation).
         llm_reasoning_effort: `reasoning_effort` sent to the model (`"none"` turns off
             thinking in qwen3.5); empty means the parameter is not sent.
+        max_retries: Retries of a failed LLM or embedding request, with backoff (e.g. after
+            429 on a rate-limited API); 0 fails at once, which suits a local Ollama.
         embed_base_url: OpenAI-compatible endpoint of the embedding model.
         embed_api_key: API key for that endpoint.
         embed_model: Embedding model name.
@@ -75,6 +77,7 @@ class Settings(BaseSettings):
     llm_model: str = "qwen3.5:4b"
     llm_temperature: float = Field(0.0, ge=0)
     llm_reasoning_effort: str = "none"
+    max_retries: int = Field(0, ge=0)
     embed_base_url: str = ""
     embed_api_key: str = ""
     embed_model: str = "qwen3-embedding:0.6b"
