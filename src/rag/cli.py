@@ -151,8 +151,69 @@ def cmd_ask(args: argparse.Namespace) -> None:
                 )
 
 
+def cmd_eval(args: argparse.Namespace) -> None:
+    """Runs `rag eval`: computes the metrics on the golden set, prints and saves them.
+
+    Args:
+        args: Parsed arguments: `golden`, `generate`, `k`, `collection`, `source` (always None).
+
+    Raises:
+        RuntimeError: If the LLM failed on every question.
+    """
+    from rich.progress import track
+    from rich.table import Table
+
+    from rag.eval import evaluate, load_golden, resolve_sources, save_results, summary_table
+    from rag.generation import build_chain, build_llm
+    from rag.store import fetch_parents
+    from rag.tokens import load_tokenizer
+
+    settings = get_settings()
+    golden = Path(args.golden)
+    items = load_golden(golden)
+    retriever = build_retriever(args)
+    resolved = resolve_sources(items, fetch_parents(retriever.client, retriever.parents_collection))
+    results = evaluate(
+        track(items, description="Ewaluacja", console=console),
+        resolved,
+        retriever,
+        load_tokenizer(settings.chunking.tokenizer),
+        top_k=retriever.k,
+        chain=build_chain(retriever, build_llm(settings)) if args.generate else None,
+    )
+
+    errors = [row["error"] for row in results["rows"] if "error" in row]
+    if len(errors) == len(items):
+        raise RuntimeError(f"LLM nie odpowiedział na żadne pytanie. Pierwszy błąd: {errors[0]}")
+
+    for title, group in (("expected", "by_expected"), ("kategoria", "by_category")):
+        header, *body = summary_table(results, group)
+        table = Table(title=f"Średnie: {title}")
+        for i, name in enumerate(header):
+            table.add_column(name, justify="right" if i else "left", no_wrap=True)
+        for cells in body:
+            table.add_row(*cells)
+        console.print(table)
+    if errors:
+        console.print(
+            f"[yellow]Błędy LLM-a: {len(errors)} z {len(items)} pytań[/] "
+            "(nie wchodzą do średnich metryk odpowiedzi)"
+        )
+
+    collection = args.collection or settings.collection
+    label = f"{golden.stem}_{collection}" + (f"_{settings.llm_model}" if args.generate else "")
+    run = {
+        "golden": str(golden),
+        "collection": collection,
+        "top_k": retriever.k,
+        "generate": args.generate,
+    }
+    path = save_results(results, settings, Path("eval/results"), label, run)
+    console.print(f"[dim]Zapisano: {path} (i raport .md)[/]")
+
+
 def build_parser() -> argparse.ArgumentParser:
-    """Builds the argument parser with the `ingest` and `search` subcommands.
+    """Builds the argument parser with all subcommands.
 
     Returns:
         The parser; each subcommand sets `func` to its handler.
@@ -189,6 +250,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--show-sources", action="store_true", help="pokaż wszystkie pobrane źródła ze score"
     )
     p.set_defaults(func=cmd_ask)
+
+    p = sub.add_parser("eval", help="policz metryki na golden secie")
+    p.add_argument("--golden", default="eval/golden.jsonl", help="plik JSONL z pytaniami")
+    p.add_argument("--generate", action="store_true", help="oceniaj też odpowiedzi LLM-a (wolniej)")
+    p.add_argument("-k", type=int, help="liczba rodziców (domyślnie TOP_K)")
+    p.add_argument("--collection")
+    p.set_defaults(func=cmd_eval, source=None)
     return parser
 
 

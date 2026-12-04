@@ -4,7 +4,7 @@
 # Pierwsze uruchomienie:  make setup ollama pull up ingest
 # Na co dzień:            make ollama up, potem make search Q="..."
 
-.PHONY: help setup ollama pull up down check ingest search ask test lint format
+.PHONY: help setup ollama pull up down check ingest search ask eval test lint format
 
 DATA ?=
 Q ?=
@@ -50,6 +50,9 @@ search: ## co znajduje retrieval: make search Q="..."
 ask: ## odpowiedź z cytatami (retrieval + LLM): make ask Q="..."
 	@test -n "$(Q)" || (echo 'Użycie: make ask Q="Twoje pytanie"' && exit 1)
 	uv run rag ask "$(Q)" $(ARGS)
+
+eval: ## metryki na golden secie (ARGS=--generate ocenia też odpowiedzi)
+	uv run rag eval $(ARGS)
 
 # ---------------------------------------------------------------- jakość kodu
 

@@ -19,7 +19,8 @@ from mineru.render import RenderMode
 from tokenizers import Tokenizer
 
 from rag.config import Chunking
-from rag.models import Parent, Reference, build_chunks
+from rag.ingestion.chunking import build_chunks
+from rag.models import Parent, Reference
 from rag.tokens import split_tokens
 
 

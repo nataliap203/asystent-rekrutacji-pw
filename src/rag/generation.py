@@ -46,7 +46,8 @@ USER_TEMPLATE = "Fragmenty dokumentów:\n\n{context}\n\nPytanie: {question}"
 
 PROMPT = ChatPromptTemplate.from_messages([("system", SYSTEM_PROMPT), ("human", USER_TEMPLATE)])
 
-_MARKER = re.compile(r"\[(\d+)\]")
+# The prompt asks for [1][3], but models often write [1, 3].
+_MARKER = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
 
 
 def format_context(documents: list[Document]) -> str:
@@ -65,7 +66,7 @@ def format_context(documents: list[Document]) -> str:
 
 
 def cited_numbers(text: str, n_sources: int) -> list[int]:
-    """Valid source numbers from the `[n]` markers in an answer.
+    """Valid source numbers from the `[n]` or `[n, m]` markers in an answer.
 
     Args:
         text: The answer.
@@ -74,7 +75,7 @@ def cited_numbers(text: str, n_sources: int) -> list[int]:
     Returns:
         Distinct numbers in order of first appearance.
     """
-    numbers = (int(n) for n in _MARKER.findall(text))
+    numbers = (int(n) for marker in _MARKER.findall(text) for n in marker.split(","))
     return list(dict.fromkeys(n for n in numbers if 1 <= n <= n_sources))
 
 
