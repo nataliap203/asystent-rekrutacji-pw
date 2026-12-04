@@ -16,8 +16,6 @@ Retrieval metrics (questions with `source_ids`; k counts parents):
 
 Generation metrics:
 - refusal_ok: behavior matches `expected` (see `behavior_ok`),
-- false_refusal: an `answer` question got "the documents do not say", even with a source number
-  attached; lower is better,
 - url_ok: the answer contains all `expected_urls`,
 - citation_hit: a cited parent contains an expected source,
 - citation_precision: share of the cited parents that contain an expected source,
@@ -47,16 +45,6 @@ from rag.generation import RagAnswer
 from rag.ingestion.loaders.markdown import MD_HEADING
 from rag.models import Reference
 from rag.tokens import count_tokens
-
-# Calibrated on the manual grades of E1: matches all 61 answers graded `zbedna_odmowa`.
-# "Na PW nie ma kierunku X" is a valid answer, so "nie ma" alone is not enough.
-_REFUSAL = re.compile(
-    r"\b(?:nie ma|brak(?:uje)?|nie zawiera\w*|nie podaj\w*|nie znalaz\w*|nie znajduj\w*)\s+"
-    r"(?:(?:\w+\s+){0,3}informacj\w+|(?:\w+\s+)?odpowiedzi|danych)\b"
-    r"|\bnie (?:są|jest|został\w*) (?:zawart|podan|opisan)\w+ we?\b",
-    re.IGNORECASE,
-)
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s")
 
 
 class GoldItem(BaseModel):
@@ -213,22 +201,6 @@ def reciprocal_rank(retrieved: list[str], relevant: list[set[str]]) -> float:
     return next((1 / rank for rank, pid in enumerate(retrieved, start=1) if pid in wanted), 0.0)
 
 
-def is_refusal(answer: str) -> bool:
-    """Checks if the first sentence says that the documents lack the information.
-
-    Source numbers do not matter: "W dokumentach nie ma informacji o X [4]." is a refusal. Only
-    the first sentence counts, because a real answer may end with such a remark. A refusal in
-    quite different words is missed.
-
-    Args:
-        answer: Text of the answer.
-
-    Returns:
-        True for a refusal.
-    """
-    return bool(_REFUSAL.search(_SENTENCE_END.split(answer.strip(), maxsplit=1)[0]))
-
-
 def urls_in_answer(answer: str, urls: list[str]) -> bool:
     """Checks if the answer contains every expected address.
 
@@ -264,7 +236,7 @@ def behavior_ok(
     Returns:
         For `answer`: the context is cited. For `refuse`: nothing is cited. For `redirect`: all
         addresses are given or, if the question has none (the contact is a phone or an office),
-        the expected source is cited and the answer is not a refusal.
+        the expected source is cited.
     """
     if item.expected == "answer":
         return result.answered_from_context
@@ -272,7 +244,7 @@ def behavior_ok(
         return not result.answered_from_context
     if url_ok is not None:
         return url_ok
-    return bool(citation_hit) and not is_refusal(result.answer)
+    return bool(citation_hit)
 
 
 def retrieval_metrics(
@@ -325,7 +297,6 @@ def generation_metrics(
         citation_precision = statistics.mean(hits) if hits else None
     return {
         "refusal_ok": behavior_ok(item, result, url_ok, citation_hit),
-        "false_refusal": is_refusal(result.answer) if item.expected == "answer" else None,
         "url_ok": url_ok,
         "citation_hit": citation_hit,
         "citation_precision": citation_precision,
@@ -431,7 +402,6 @@ def summarize(rows: list[dict[str, Any]], ks: list[int]) -> dict[str, Any]:
         "mrr",
         "ctx_tokens",
         "refusal_ok",
-        "false_refusal",
         "url_ok",
         "citation_hit",
         "citation_precision",

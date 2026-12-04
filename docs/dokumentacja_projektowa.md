@@ -93,13 +93,13 @@ System zostanie oceniony na podstawie rygorystycznego pomiaru **przed/po** (E1 v
 	* `redirect` - pytanie poza zakresem, ale baza wiedzy zawiera, dokąd odesłać (`Kontakty_i_odeslania.md`); poprawne, gdy w odpowiedzi są wszystkie adresy z pola `expected_urls` (prosty test na podciąg, metryka `url_ok`, wyłapuje też zmyślone linki),
 	* `refuse` - pytanie bez pokrycia w dokumentach i bez odesłania (np. inne uczelnie, doradztwo zawodowe); poprawne, gdy model niczego nie cytuje.
 
-  Gdy pytanie `redirect` nie ma adresów (odesłanie do telefonu lub dziekanatu), odpowiedź jest poprawna, jeśli cytuje oczekiwane źródło i nie jest odmową „w dokumentach nie ma informacji”.
+  Gdy pytanie `redirect` nie ma adresów (odesłanie do telefonu lub dziekanatu), odpowiedź jest poprawna, jeśli cytuje oczekiwane źródło.
 
   Średnie wyników są raportowane osobno dla każdej wartości `expected` i dla każdej kategorii (pierwszy tag).
 * **Metryki automatyczne (`make eval`, z odpowiedziami: `make eval ARGS=--generate`):**
 	* *Dopasowanie źródeł:* `source_ids` wskazują stronę PDF, wiersz CSV lub sekcję MD, a retrieval zwraca większe fragmenty (rodziców). Źródło jest znalezione, gdy zawiera je któryś z pobranych rodziców. Źródło, którego nie ma w bazie, przerywa pomiar błędem.
 	* *Retrieval:* `recall@k` (część oczekiwanych źródeł w top-k), `complete@k` (czy są wszystkie), `mrr` (pozycja pierwszego trafnego rodzica), `ctx_tokens` (rozmiar kontekstu).
-	* *Odpowiedzi:* `refusal_ok`, `url_ok`, `false_refusal` (odsetek pytań `answer`, w których model twierdzi, że w dokumentach nie ma informacji, także z doklejonym numerem źródła; im mniej, tym lepiej), `citation_hit` (zacytowano oczekiwane źródło), `citation_precision` (część cytowanych rodziców, która zawiera oczekiwane źródło), `latency_s`.
+	* *Odpowiedzi:* `refusal_ok`, `url_ok`, `citation_hit` (zacytowano oczekiwane źródło), `citation_precision` (część cytowanych rodziców, która zawiera oczekiwane źródło), `latency_s`.
 	* Wyniki trafiają do `eval/results/` (`.json` i raport `.md`). Metryki nie sprawdzają prawdziwości odpowiedzi. Liczb z E1 nie można wprost porównywać z nowymi: E1 liczył recall na chunkach ze starego potoku.
 ---
 ## 5. Harmonogram

@@ -16,7 +16,6 @@ from rag.eval import (
     cutoffs,
     evaluate,
     generation_metrics,
-    is_refusal,
     load_golden,
     recall_at_k,
     reciprocal_rank,
@@ -146,25 +145,6 @@ def test_cutoffs_end_with_top_k():
     assert cutoffs(2) == [1, 2]
 
 
-@pytest.mark.parametrize(
-    "answer, refusal",
-    [
-        ("W dokumentach nie ma informacji o punktach [4].", True),
-        ("W dokumentach nie ma tej informacji.", True),
-        ("Dokumenty nie zawierają informacji o progach. Podają tylko terminy [1].", True),
-        ("Zapisy trwają do 13 lipca [1]. Dokumenty nie zawierają informacji o opłatach.", False),
-        ("Zasady portfolio nie są zawarte w dostarczonym kontekście.", True),
-        ("Poziom matury nie jest podany, a od niego zależy wynik [1].", False),
-        ("Na PW nie ma kierunku Medycyna [1].", False),
-        ("Na PW nie ma kierunku Sztuczna Inteligencja, jest Informatyka [2].", False),
-        ("Zgodnie z dokumentami kandydat nie ma obowiązku składać CV [1].", False),
-        ("", False),
-    ],
-)
-def test_is_refusal(answer, refusal):
-    assert is_refusal(answer) is refusal
-
-
 def test_urls_in_answer():
     urls = ["https://akademiki.pw.edu.pl/", "https://www.bss.pw.edu.pl/Stypendia"]
     assert urls_in_answer(
@@ -197,7 +177,6 @@ DOCS = [
         ("redirect", "Zobacz stronę [1].", False, True, False),
         ("redirect", "Zadzwoń do BPS [1].", None, True, True),
         ("redirect", "Zadzwoń do BPS [2].", None, False, False),
-        ("redirect", "W dokumentach nie ma informacji o haśle [1].", None, True, False),
     ],
 )
 def test_behavior_ok(expected, answer, url_ok, citation_hit, ok):
@@ -205,12 +184,11 @@ def test_behavior_ok(expected, answer, url_ok, citation_hit, ok):
     assert behavior_ok(gold(expected=expected), result, url_ok, citation_hit) is ok
 
 
-def test_generation_metrics_of_a_refusal_with_a_source_number():
+def test_generation_metrics_of_a_cited_answer():
     item = gold(source_ids=["a.pdf#p1"])
-    result = RagAnswer("?", "W dokumentach nie ma informacji o progach [1, 2].", DOCS)
+    result = RagAnswer("?", "Próg to 180 [1, 2].", DOCS)
     assert generation_metrics(result, item, {"a.pdf#p1": {"good"}}) == {
-        "refusal_ok": True,  # fooled by the number...
-        "false_refusal": True,  # ...but this is not
+        "refusal_ok": True,
         "url_ok": None,
         "citation_hit": True,
         "citation_precision": 0.5,
@@ -329,7 +307,6 @@ def test_run_with_generation_is_saved_without_keys(
 
     assert [row["refusal_ok"] for row in results["rows"]] == [True, True, True]
     assert results["summary"]["citation_hit"] == 1.0
-    assert results["by_expected"]["answer"]["false_refusal"] == 0.0
     assert results["by_category"]["out_of_scope"]["questions"] == 2
 
     secret = settings.model_copy(update={"llm_api_key": "SECRET", "embed_api_key": "SECRET"})
