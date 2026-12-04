@@ -4,8 +4,6 @@ import uuid
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from langchain_core.documents import Document
-
 
 @dataclass(frozen=True)
 class Reference:
@@ -34,7 +32,7 @@ class Reference:
         if self.pages:
             return [f"{self.source}#p{page}" for page in self.pages]
         if self.rows:
-            return [f"{self.source}#w{self.rows[0]}-{self.rows[1]}"]
+            return [f"{self.source}#r{self.rows[0]}-{self.rows[1]}"]
         if self.section:
             return [f"{self.source}#{self.section}"]
         return [self.source]
@@ -114,23 +112,3 @@ class Parent:
             "source": self.ref.source,
             "reference": self.ref.to_dict(),
         }
-
-
-def build_chunks(parent: Parent, texts: list[str]) -> list[Document]:
-    """Wraps texts into chunks that point to their parent.
-
-    Args:
-        parent: The parent of the chunks.
-        texts: Chunk texts in order.
-
-    Returns:
-        Documents with deterministic ids, the parent's metadata and `chunk_index`.
-    """
-    return [
-        Document(
-            id=str(uuid.uuid5(uuid.NAMESPACE_URL, f"{parent.id}|{index}")),
-            page_content=text,
-            metadata={**parent.metadata, "chunk_index": index},
-        )
-        for index, text in enumerate(texts)
-    ]

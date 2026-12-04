@@ -16,7 +16,8 @@ from langchain_core.documents import Document
 from tokenizers import Tokenizer
 
 from rag.config import Chunking
-from rag.models import Parent, Reference, build_chunks
+from rag.ingestion.chunking import build_chunks
+from rag.models import Parent, Reference
 from rag.tokens import count_tokens, split_tokens
 
 MD_HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
