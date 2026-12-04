@@ -25,7 +25,7 @@ class Reference:
 
     @property
     def ids(self) -> list[str]:
-        """Identifiers in the golden-set format: `file#p3`, `file#AAA > BBB`, `file#w12-30`.
+        """Identifiers in the golden-set format: `file#p3`, `file#AAA > BBB`, `file#r12-30`.
 
         A PDF parent spanning several pages gets one identifier per page.
         """

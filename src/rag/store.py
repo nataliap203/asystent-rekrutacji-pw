@@ -140,6 +140,35 @@ def upsert_parents(client: QdrantClient, collection: str, parents: list[Parent])
         client.upsert(collection, points=points[i : i + UPSERT_BATCH])
 
 
+def fetch_parents(client: QdrantClient, collection: str) -> list[Document]:
+    """Reads all parents from the store.
+
+    Args:
+        client: Qdrant client.
+        collection: Name of the parents collection.
+
+    Returns:
+        Parents in the same form as from `ParentRetriever`, without the match details.
+    """
+    documents: list[Document] = []
+    offset = None
+    while True:
+        points, offset = client.scroll(
+            collection, limit=UPSERT_BATCH, offset=offset, with_payload=True
+        )
+        for point in points:
+            payload = point.payload or {}
+            documents.append(
+                Document(
+                    id=str(point.id),
+                    page_content=payload["page_content"],
+                    metadata=payload["metadata"],
+                )
+            )
+        if offset is None:
+            return documents
+
+
 def upsert_chunks(
     client: QdrantClient,
     collection: str,

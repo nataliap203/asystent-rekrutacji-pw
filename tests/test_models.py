@@ -12,8 +12,8 @@ from rag.models import Parent, Reference, build_chunks
         (Reference("a.pdf", pages=(3, 4)), ["a.pdf#p3", "a.pdf#p4"], "a.pdf, s. 3–4"),
         (Reference("b.md", section="AAA > BBB"), ["b.md#AAA > BBB"], "b.md, AAA > BBB"),
         (Reference("b.md"), ["b.md"], "b.md"),
-        (Reference("c.csv", rows=(12, 30)), ["c.csv#w12-30"], "c.csv, w. 12–30"),
-        (Reference("c.csv", rows=(5, 5)), ["c.csv#w5-5"], "c.csv, w. 5"),
+        (Reference("c.csv", rows=(12, 30)), ["c.csv#r12-30"], "c.csv, w. 12–30"),
+        (Reference("c.csv", rows=(5, 5)), ["c.csv#r5-5"], "c.csv, w. 5"),
     ],
 )
 def test_ids_and_label(ref, ids, label):

@@ -38,6 +38,10 @@ def test_cited_numbers_keeps_valid_distinct_in_order():
     assert cited_numbers("Brak informacji.", n_sources=2) == []
 
 
+def test_cited_numbers_reads_grouped_markers():
+    assert cited_numbers("A [2, 4]. B [1,2]. C [9, 3].", n_sources=4) == [2, 4, 1, 3]
+
+
 def test_chain_answers_with_citations():
     llm = FakeListChatModel(responses=["Rejestracja trwa do 10 lipca [2]."])
     chain = build_chain(StaticRetriever(documents=DOCS), llm)
