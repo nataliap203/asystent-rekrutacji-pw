@@ -15,6 +15,7 @@ from langchain_core.embeddings import Embeddings
 from qdrant_client import QdrantClient
 from tokenizers import Tokenizer
 
+from rag.bm25 import Lemmatizer, bm25_document, morfeusz_lemmatize
 from rag.config import Settings
 from rag.embeddings import build_embeddings
 from rag.ingestion.loaders import LOADERS, load_document
@@ -75,8 +76,9 @@ def ingest(
     client: QdrantClient | None = None,
     embeddings: Embeddings | None = None,
     tokenizer: Tokenizer | None = None,
+    lemmatize: Lemmatizer = morfeusz_lemmatize,
 ) -> dict[str, Any]:
-    """Loads, embeds and stores documents.
+    """Loads, embeds and stores documents (dense vectors and BM25 sparse vectors).
 
     Args:
         paths: Files and directories to ingest.
@@ -88,6 +90,7 @@ def ingest(
         client: Qdrant client; built from settings if None (injectable for tests).
         embeddings: Embedding model; built from settings if None.
         tokenizer: Tokenizer; loaded if None.
+        lemmatize: Turns text into BM25 terms; must match the one used by retrieval.
 
     Returns:
         Statistics with keys `collection`, `files`, `parents`, `chunks`, `embed_s`, `total_s`.
@@ -119,11 +122,14 @@ def ingest(
         t1 = time.perf_counter()
         vectors = embeddings.embed_documents([c.page_content for c in chunks]) if chunks else []
         embed_s += time.perf_counter() - t1
+        sparse_vectors = [
+            bm25_document(c.page_content, lemmatize, settings.bm25_avg_len) for c in chunks
+        ]
 
         # Write the new version first, then delete stale points. This is not a transaction:
         # after an interrupted write, run ingest again.
         upsert_parents(client, parents_name, parents)
-        upsert_chunks(client, chunks_name, chunks, vectors, settings.embed_model)
+        upsert_chunks(client, chunks_name, chunks, vectors, sparse_vectors, settings.embed_model)
         delete_stale(client, chunks_name, path.name, [str(c.id) for c in chunks])
         delete_stale(client, parents_name, path.name, [p.id for p in parents])
 
