@@ -21,6 +21,7 @@ from rag.eval import (
     reciprocal_rank,
     resolve_source,
     resolve_sources,
+    retrieval_metrics,
     save_results,
     summarize_by,
     to_markdown,
@@ -139,10 +140,26 @@ def test_reciprocal_rank():
     assert reciprocal_rank(["x"], [{"a"}]) == 0.0
 
 
-def test_cutoffs_end_with_top_k():
+def test_cutoffs_do_not_exceed_top_k():
+    assert cutoffs(2) == [1, 2]
     assert cutoffs(5) == [1, 3, 5]
     assert cutoffs(10) == [1, 3, 5, 10]
-    assert cutoffs(2) == [1, 2]
+    assert cutoffs(20) == [1, 3, 5, 10, 20]
+
+
+def test_retrieval_metrics_with_top_k_10():
+    context = [parent(f"p{n}", Reference("a.pdf", pages=(n,))) for n in range(1, 11)]
+    item = gold(source_ids=["a.pdf#p8", "a.pdf#p11"])
+    resolved = {"a.pdf#p8": {"p8"}, "a.pdf#p11": {"p11"}}
+    assert retrieval_metrics(context, item, resolved, top_k=10) == {
+        "recall@1": 0.0,
+        "recall@3": 0.0,
+        "recall@5": 0.0,
+        "recall@10": 0.5,
+        "complete@10": False,
+        "mrr": 1 / 8,
+        "missing_sources": ["a.pdf#p11"],
+    }
 
 
 def test_urls_in_answer():
@@ -208,7 +225,7 @@ def test_groups_are_averaged_separately_and_skip_none():
         {"expected": "refuse", "refusal_ok": True, "url_ok": None},
         {"expected": "refuse", "error": "timeout"},
     ]
-    groups = summarize_by(rows, "expected", [1])
+    groups = summarize_by(rows, "expected", top_k=5)
     assert list(groups) == ["answer", "refuse"]
     assert (groups["answer"]["refusal_ok"], groups["answer"]["mrr"]) == (0.5, 0.75)
     assert (groups["refuse"]["refusal_ok"], groups["refuse"]["mrr"]) == (1.0, None)
@@ -290,6 +307,8 @@ def test_retrieval_only_run(retriever, resolved, tokenizer):
     results = evaluate(ITEMS, resolved, retriever, tokenizer, top_k=2)
 
     first, _, refuse = results["rows"]
+    assert len(first["retrieved"]) == 2
+    assert "recall@10" not in results["summary"]
     assert (first["recall@1"], first["complete@2"], first["mrr"]) == (1.0, True, 1.0)
     assert first["missing_sources"] == []
     assert first["ctx_tokens"] > 0

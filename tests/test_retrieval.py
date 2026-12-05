@@ -100,7 +100,7 @@ def test_returns_whole_parent_for_a_row_match(run_ingest, docs, client, embeddin
 
     top = retriever(client, embeddings).invoke("Mechatronika próg")[0]
 
-    assert Reference.from_dict(top.metadata["reference"]).ids == ["Progi.csv#w1-3"]
+    assert Reference.from_dict(top.metadata["reference"]).ids == ["Progi.csv#r1-3"]
     assert "Mechatronika" in top.metadata["matched_chunk"]
     assert "Informatyka,180" in top.page_content  # the whole block, not just the row
 

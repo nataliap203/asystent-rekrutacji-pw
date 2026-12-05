@@ -39,7 +39,7 @@ def test_small_table_is_one_parent(tmp_path, tokenizer, chunking):
     parents, chunks = load_table(write(tmp_path, ROWS), tokenizer, chunking)
 
     assert len(parents) == 1
-    assert parents[0].ref.ids == ["progi_test.csv#w1-10"]
+    assert parents[0].ref.ids == ["progi_test.csv#r1-10"]
     assert parents[0].markdown.startswith("progi test\n\nkierunek,prog\nKierunek1,101")
     assert {c.metadata["parent_id"] for c in chunks} == {parents[0].id}
 
