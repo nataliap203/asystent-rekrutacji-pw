@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from rag.retrieval import ParentRetriever
 
 console = Console()
+SEARCH_MODES = ("dense", "hybrid")
 
 
 def cmd_ingest(args: argparse.Namespace) -> None:
@@ -48,7 +49,7 @@ def cmd_ingest(args: argparse.Namespace) -> None:
 
 
 def build_retriever(args: argparse.Namespace) -> ParentRetriever:
-    """Creates the retriever from the settings and the `k`, `collection`, `source` arguments.
+    """Creates the retriever from the settings and the `k`, `collection`, `source`, `mode` args.
 
     Args:
         args: Parsed arguments of `search` or `ask`.
@@ -77,6 +78,8 @@ def build_retriever(args: argparse.Namespace) -> ParentRetriever:
         chunks_collection=chunks_name,
         parents_collection=parents_name,
         k=args.k or settings.top_k,
+        search_mode=args.mode or settings.search_mode,
+        prefetch_limit=settings.prefetch_limit,
         query_filter=models.Filter(must=[match("metadata.source", args.source)])
         if args.source
         else None,
@@ -238,6 +241,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-k", type=int, help="liczba rodziców (domyślnie TOP_K)")
     p.add_argument("--collection")
     p.add_argument("--source", help="szukaj tylko w pliku o tej nazwie")
+    p.add_argument("--mode", choices=SEARCH_MODES, help="tryb wyszukiwania (domyślnie SEARCH_MODE)")
     p.add_argument("--show-context", action="store_true", help="pokaż pełny tekst rodziców")
     p.set_defaults(func=cmd_search)
 
@@ -246,6 +250,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-k", type=int, help="liczba rodziców w kontekście (domyślnie TOP_K)")
     p.add_argument("--collection")
     p.add_argument("--source", help="szukaj tylko w pliku o tej nazwie")
+    p.add_argument("--mode", choices=SEARCH_MODES, help="tryb wyszukiwania (domyślnie SEARCH_MODE)")
     p.add_argument(
         "--show-sources", action="store_true", help="pokaż wszystkie pobrane źródła ze score"
     )

@@ -6,7 +6,7 @@ already uses.
 """
 
 from functools import lru_cache
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -65,6 +65,10 @@ class Settings(BaseSettings):
         qdrant_url: `http://...`, `local:./.qdrant` or `:memory:`.
         collection: Prefix of the collection names.
         top_k: Default number of parents returned by retrieval.
+        search_mode: `"hybrid"` fuses dense and BM25 results (RRF); `"dense"` uses vectors only.
+        prefetch_limit: Chunks taken from each of the dense and BM25 searches before fusion.
+        bm25_avg_len: Assumed average chunk length in lemmas, for BM25 length normalization;
+            changing it needs a re-ingest.
         chunking: Splitting into parents and chunks.
     """
 
@@ -88,6 +92,9 @@ class Settings(BaseSettings):
     qdrant_url: str = "http://localhost:6333"
     collection: str = "docs"
     top_k: int = Field(5, gt=0)
+    search_mode: Literal["dense", "hybrid"] = "hybrid"
+    prefetch_limit: int = Field(20, gt=0)
+    bm25_avg_len: float = Field(256.0, gt=0)
     chunking: Chunking = Chunking()
 
     @model_validator(mode="after")

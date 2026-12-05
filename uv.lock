@@ -94,6 +94,7 @@ dependencies = [
     { name = "langchain-openai" },
     { name = "langchain-qdrant" },
     { name = "mineru" },
+    { name = "morfeusz2" },
     { name = "openai" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
@@ -119,6 +120,7 @@ requires-dist = [
     { name = "langchain-openai", specifier = ">=1.8.5" },
     { name = "langchain-qdrant", specifier = ">=1.1.0" },
     { name = "mineru", specifier = ">=4.2.3" },
+    { name = "morfeusz2", specifier = ">=1.99.16" },
     { name = "openai", specifier = ">=2.54.0" },
     { name = "pydantic", specifier = ">=2.14.1" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
@@ -1926,6 +1928,16 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/3e/2f/f7b97b416bdad687593599f29b1c27059f1cd875a250f32da0ee39916f09/modelscope_hub-0.7.2.tar.gz", hash = "sha256:1903a27eea2faacf61e8d24276e64991782b6dbda1f9b01cd0dfed905017390c", size = 436976, upload-time = "2026-11-24T09:12:00.757Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/22/c9/78b770e7321bd3e0a683682d0ab4043df5e299d3957c7b47d88f6b58e41e/modelscope_hub-0.7.2-py3-none-any.whl", hash = "sha256:546166bb89b48386de3b34d2c323d0a762aa53aaa0d1522ece00fb0f003c87c3", size = 311693, upload-time = "2026-11-24T09:11:59.079Z" },
+]
+
+[[package]]
+name = "morfeusz2"
+version = "1.99.16"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/36/88/18b656e3623553f71c401ea538ac993c4d8e85224caaddd4574ece0c0b41/morfeusz2-1.99.16-20261115-cp310-abi3-macosx_11_0_universal2.whl", hash = "sha256:74302f8f36808ed8d6a43e707e67a5f5063b1dde24ae0a436dbad1b455f87f51", size = 15840875, upload-time = "2026-11-30T10:57:18.452Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/3e/d8744c65859fe086560f3fbac52bcf985e2afb90cc0a33ed28c9b6a66f87/morfeusz2-1.99.16-20261115-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:366f07443340a444b6f4441f1dd6aa09f93389c6aeccbc1e9ade49a1ff89d519", size = 9243880, upload-time = "2026-11-30T10:57:42.138Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/89/3c8f7b75f324687e912c09128eab16add92e387d27001fd4b10e527e6507/morfeusz2-1.99.16-20261115-cp310-abi3-win_amd64.whl", hash = "sha256:f7e03b6c7e148ba6b6d51f56e0d988d91b722687da005984ad7f9cc265ed141e", size = 9721771, upload-time = "2026-11-30T10:58:08.036Z" },
 ]
 
 [[package]]

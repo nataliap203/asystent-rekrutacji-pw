@@ -3,13 +3,15 @@
 from pathlib import Path
 
 import pytest
+from conftest import word_lemmatize
+from langchain_core.embeddings import Embeddings
 from qdrant_client import QdrantClient, models
 
 from rag.config import Settings
 from rag.ingestion.pipeline import ingest
 from rag.models import Reference
 from rag.retrieval import ParentRetriever
-from rag.store import collection_names, match
+from rag.store import collection_names, ensure_collections, match
 
 KONTAKTY = """\
 ## Dziekanat
@@ -40,7 +42,7 @@ def client() -> QdrantClient:
 
 
 @pytest.fixture
-def run_ingest(client, embeddings, tokenizer, settings: Settings):
+def run_ingest(client, embeddings, tokenizer, lemmatize, settings: Settings):
     # Section mode for MD, and a non-server URL so no payload indexes are created.
     chunking = settings.chunking.model_copy(update={"md_whole_file_tokens": 1})
     test_settings = settings.model_copy(update={"chunking": chunking, "qdrant_url": ":memory:"})
@@ -53,6 +55,7 @@ def run_ingest(client, embeddings, tokenizer, settings: Settings):
             client=client,
             embeddings=embeddings,
             tokenizer=tokenizer,
+            lemmatize=lemmatize,
             **kwargs,
         )
 
@@ -67,8 +70,21 @@ def retriever(client, embeddings, k: int = 3, **kwargs) -> ParentRetriever:
         chunks_collection=chunks_name,
         parents_collection=parents_name,
         k=k,
+        lemmatize=word_lemmatize,
         **kwargs,
     )
+
+
+class ConstantEmbeddings(Embeddings):
+    """Same vector for every text: dense search cannot tell documents apart."""
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        """Embeds documents."""
+        return [[1.0, 0.0] for _ in texts]
+
+    def embed_query(self, text: str) -> list[float]:
+        """Embeds a query."""
+        return [1.0, 0.0]
 
 
 def count(client: QdrantClient) -> tuple[int, int]:
@@ -155,3 +171,45 @@ def test_without_prune_other_files_stay(run_ingest, docs, client):
     run_ingest([docs])
     run_ingest([docs / "Progi.csv"])
     assert count(client) == (5, 3)
+
+
+def test_dense_mode_matches_hybrid_on_easy_query(run_ingest, docs, client, embeddings):
+    run_ingest([docs])
+
+    for mode in ("dense", "hybrid"):
+        top = retriever(client, embeddings, search_mode=mode).invoke("telefon dziekanatu")[0]
+        assert Reference.from_dict(top.metadata["reference"]).ids == ["Kontakty.md#Dziekanat"]
+
+
+def test_hybrid_finds_exact_term_that_dense_misses(docs, client, tokenizer, settings):
+    chunking = settings.chunking.model_copy(update={"md_whole_file_tokens": 1})
+    test_settings = settings.model_copy(update={"chunking": chunking, "qdrant_url": ":memory:"})
+    constant = ConstantEmbeddings()
+    ingest(
+        [docs / "Kontakty.md"],
+        test_settings,
+        collection="test",
+        client=client,
+        embeddings=constant,
+        tokenizer=tokenizer,
+        lemmatize=word_lemmatize,
+    )
+
+    hybrid = retriever(client, constant, k=1, search_mode="hybrid").invoke("USOS")[0]
+
+    assert Reference.from_dict(hybrid.metadata["reference"]).ids == ["Kontakty.md#Akademik"]
+
+
+def test_query_without_terms_falls_back_to_dense(run_ingest, docs, client, embeddings):
+    run_ingest([docs])
+    assert retriever(client, embeddings).invoke("???")  # no BM25 terms, still answers
+
+
+def test_collection_without_bm25_is_rejected(client, settings):
+    chunks_name, _ = collection_names("test")
+    client.create_collection(
+        chunks_name, vectors_config=models.VectorParams(size=4, distance=models.Distance.COSINE)
+    )
+
+    with pytest.raises(RuntimeError, match="--recreate"):
+        ensure_collections(client, settings, "test", dim=4)

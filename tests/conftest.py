@@ -52,6 +52,17 @@ def embeddings() -> BagOfWordsEmbeddings:
     return BagOfWordsEmbeddings()
 
 
+def word_lemmatize(text: str) -> list[str]:
+    """Offline stand-in for Morfeusz: lowercased words, no lemmatization."""
+    return re.findall(r"\w+", text.lower())
+
+
+@pytest.fixture
+def lemmatize():
+    """Offline BM25 lemmatizer."""
+    return word_lemmatize
+
+
 @pytest.fixture
 def chunking() -> Chunking:
     """Default chunking settings."""
