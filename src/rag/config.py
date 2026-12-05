@@ -69,6 +69,8 @@ class Settings(BaseSettings):
         prefetch_limit: Chunks taken from each of the dense and BM25 searches before fusion.
         bm25_avg_len: Assumed average chunk length in lemmas, for BM25 length normalization;
             changing it needs a re-ingest.
+        rewrite_queries: Search queries the LLM writes from the question, searched besides
+            the question itself and fused with RRF; 0 turns query rewriting off.
         chunking: Splitting into parents and chunks.
     """
 
@@ -95,6 +97,7 @@ class Settings(BaseSettings):
     search_mode: Literal["dense", "hybrid"] = "hybrid"
     prefetch_limit: int = Field(20, gt=0)
     bm25_avg_len: float = Field(256.0, gt=0)
+    rewrite_queries: int = Field(0, ge=0)
     chunking: Chunking = Chunking()
 
     @model_validator(mode="after")
