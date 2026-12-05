@@ -81,6 +81,7 @@ class Settings(BaseSettings):
     llm_model: str = "qwen3.5:4b"
     llm_temperature: float = Field(0.0, ge=0)
     llm_reasoning_effort: str = "none"
+    google_application_credentials: str = ""
     max_retries: int = Field(0, ge=0)
     embed_base_url: str = ""
     embed_api_key: str = ""
