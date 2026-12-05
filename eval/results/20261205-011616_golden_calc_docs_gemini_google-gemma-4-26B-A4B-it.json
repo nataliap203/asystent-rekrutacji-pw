@@ -1,0 +1,885 @@
+{
+  "config": {
+    "llm_base_url": "https://mg-endpoint-b7165c9e-060f-4d52-9a0c-48e11e2f2a41.europe-west4-748832755343.prediction.vertexai.goog/v1beta1/projects/723795345363/locations/europe-west4/endpoints/mg-endpoint-b7165c9e-060f-4d52-9a0c-48e11e2f2a41",
+    "llm_model": "google/gemma-4-26B-A4B-it",
+    "llm_temperature": 0.1,
+    "llm_reasoning_effort": "",
+    "max_retries": 50,
+    "embed_base_url": "http://localhost:11434/v1",
+    "embed_model": "qwen3-embedding:0.6b",
+    "embed_query_instruction": "Given a question, retrieve passages from the documents that answer it",
+    "data_dir": "data/raw",
+    "qdrant_url": "http://localhost:6333",
+    "collection": "docs_gemini",
+    "top_k": 7,
+    "chunking": {
+      "tokenizer": "Qwen/Qwen3-Embedding-0.6B",
+      "chunk_tokens": 512,
+      "overlap_tokens": 75,
+      "md_whole_file_tokens": 1500,
+      "md_parent_heading_level": 3,
+      "csv_parent_tokens": 512
+    },
+    "golden": "eval/golden_calc.jsonl",
+    "generate": true
+  },
+  "rows": [
+    {
+      "id": "c1",
+      "question": "Mam 80% z rozszerzonej matematyki, 60% z rozszerzonej fizyki i 70% z rozszerzonego angielskiego. Ile punktów kwalifikacyjnych uzyskam na kierunku Informatyka (Wydział EiTI)?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "matura_rozszerzona"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby obliczyć dokładną liczbę punktów kwalifikacyjnych dla Twojego przypadku. Fragmenty zawierają jedynie współczynniki wagowe dla poszczególnych przedmiotów [1], ale nie podają wzoru na obliczenie końcowej liczby punktów ani nie określają, w jaki sposób wyniki procentowe są przeliczane na punkty [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 1.9,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 6",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 6–7",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 4"
+      ],
+      "ctx_tokens": 13503,
+      "recall@1": 0.5,
+      "recall@3": 0.5,
+      "recall@5": 0.5,
+      "recall@7": 0.5,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17"
+      ]
+    },
+    {
+      "id": "c2",
+      "question": "Mam 90% z rozszerzonej matematyki, 85% z rozszerzonej informatyki i 90% z angielskiego na poziomie podstawowym. Ile punktów będę mieć na Informatykę Stosowaną?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "matura_podstawowa"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby obliczyć dokładną liczbę punktów dla Twojego przypadku, ponieważ nie podano wzoru na obliczanie punktów kwalifikacyjnych, a jedynie współczynniki wagowe dla poszczególnych przedmiotów [1][2][4].",
+      "citations": [
+        1,
+        2,
+        4
+      ],
+      "latency_s": 1.9,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.3333333333333333,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 8–9",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 4"
+      ],
+      "ctx_tokens": 21941,
+      "recall@1": 0.5,
+      "recall@3": 0.5,
+      "recall@5": 0.5,
+      "recall@7": 0.5,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17"
+      ]
+    },
+    {
+      "id": "c3",
+      "question": "Zdawałem rozszerzoną matematykę (70%), fizykę (50%), chemię (90%) i angielski (80%). Ile punktów dostanę na Mechatronikę?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "wybor_przedmiotu"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby obliczyć konkretną liczbę punktów kwalifikacyjnych dla kandydata. Fragmenty zawierają jedynie współczynniki wagowe stosowane przy obliczaniu punktów dla poszczególnych przedmiotów [1][2], ale nie podają wzoru na obliczenie końcowej liczby punktów.",
+      "citations": [
+        1,
+        2
+      ],
+      "latency_s": 2.2,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 11–12"
+      ],
+      "ctx_tokens": 22459,
+      "recall@1": 0.0,
+      "recall@3": 0.5,
+      "recall@5": 0.5,
+      "recall@7": 0.5,
+      "complete@7": false,
+      "mrr": 0.5,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17"
+      ]
+    },
+    {
+      "id": "c4",
+      "question": "Mam z rozszerzeń: matematyka 75%, biologia 88%, chemia 60%, angielski 90%. Ile punktów uzyskam na Biotechnologii?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "wybor_przedmiotu"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W celu obliczenia liczby punktów kwalifikacyjnych (PK) na kierunku Biotechnologia (studia stacjonarne I stopnia) należy zastosować współczynniki wagowe z Tabeli 1 [1]:\n\n*   **Matematyka (MAT):** 1,00 [1]\n*   **Biologia (BIOL):** 1,00 [1]\n*   **Chemia (CHEM):** 1,00 [1]\n*   **Język obcy (JO):** 0,25 [1]\n\nZgodnie z zasadami, punkty P z przedmiotów maturalnych na poziomie rozszerzonym są równe wynikowi egzaminu [4]. Przy różnych przedmiotach do wyboru uwzględnia się ten, który da najwyższą wartość PK [4].\n\n**Obliczenia:**\n1.  **Wariant z biologią:** (75 $\\times$ 1,00) + (88 $\\times$ 1,00) + (90 $\\times$ 0,25) = 75 + 88 + 22,5 = **185,5 PK**\n2.  **Wariant z chemią:** (75 $\\times$ 1,00) + (60 $\\times$ 1,00) + (90 $\\times$ 0,25) = 75 + 60 + 22,5 = **157,5 PK**\n\nWybierając przedmiot dający najwyższą wartość, uzyskasz **185,5 punktów kwalifikacyjnych**.",
+      "citations": [
+        1,
+        4
+      ],
+      "latency_s": 4.19,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 9",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 29",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 19–20"
+      ],
+      "ctx_tokens": 16712,
+      "recall@1": 0.5,
+      "recall@3": 0.5,
+      "recall@5": 0.5,
+      "recall@7": 0.5,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17"
+      ]
+    },
+    {
+      "id": "c5",
+      "question": "Ile punktów dostanę na Inżynierię i Analizę Danych, jeśli mam z rozszerzeń: matematyka 80%, informatyka 90%, angielski 100%?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "niestandardowe_wagi"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby obliczyć konkretną liczbę punktów na podstawie podanych wyników procentowych. Dokumenty zawierają jedynie współczynniki wagowe stosowane przy obliczaniu liczby punktów kwalifikacyjnych [2][4].",
+      "citations": [
+        2,
+        4
+      ],
+      "latency_s": 1.6,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 9–10",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12"
+      ],
+      "ctx_tokens": 17412,
+      "recall@1": 0.0,
+      "recall@3": 0.5,
+      "recall@5": 0.5,
+      "recall@7": 0.5,
+      "complete@7": false,
+      "mrr": 0.5,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17"
+      ]
+    },
+    {
+      "id": "c6",
+      "question": "Mam rozszerzoną matematykę na 60%, rozszerzoną fizykę na 70% i rozszerzony angielski na 80%. Ile punktów będę mieć na kierunku Matematyka?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "niestandardowe_wagi"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji pozwalającej na obliczenie dokładnej liczby punktów dla Twojego przypadku, ponieważ nie podano współczynnika wagowego dla języka obcego (Wjo) na kierunku Matematyka [1][7].\n\nZgodnie z dokumentacją, dla kierunku Matematyka (studia licencjackie) współczynniki wagowe dla pozostałych przedmiotów wynoszą:\n- matematyka (MAT): 1,50 [1].\n- fizyka (FIZ): 0,50 [1].\n- język obcy (JO): 0,25 [1].\n\nWzór na punkty kwalifikacyjne to: $PK = P_{mat} \\times W_{mat} + P_{wyb} \\times W + P_{jo} \\times W_{jo}$ [2][7].",
+      "citations": [
+        1,
+        7,
+        2
+      ],
+      "latency_s": 2.33,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.6666666666666666,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 9",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 19–20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 29",
+        "Progi_punktowe_PW_2025_2026.csv, w. 39–57",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 17–18"
+      ],
+      "ctx_tokens": 10744,
+      "recall@1": 0.5,
+      "recall@3": 0.5,
+      "recall@5": 0.5,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "c7",
+      "question": "Mam 80% z matematyki podstawowej, 70% z rozszerzonego WOS-u i 90% z rozszerzonego angielskiego. Ile punktów uzyskam na Administracji Zarządczej?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "licencjat",
+        "matura_podstawowa"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji pozwalającej na obliczenie dokładnej liczby punktów dla Twojego przypadku, ponieważ do pełnego wyliczenia niezbędne jest określenie, czy rekrutujesz się na studia stacjonarne czy niestacjonarne, co pozwoliłoby dobrać odpowiednie współczynniki wagowe dla przedmiotów [1][3][6].",
+      "citations": [
+        1,
+        3,
+        6
+      ],
+      "latency_s": 1.51,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.3333333333333333,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 19–20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 29",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 9",
+        "Progi_punktowe_PW_2025_2026.csv, w. 1–17"
+      ],
+      "ctx_tokens": 11930,
+      "recall@1": 0.5,
+      "recall@3": 0.5,
+      "recall@5": 0.5,
+      "recall@7": 0.5,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17"
+      ]
+    },
+    {
+      "id": "c8",
+      "question": "Na Gospodarkę Przestrzenną mam z rozszerzeń: matematyka 65%, geografia 90%, fizyka 70%, angielski 60%. Ile mam punktów?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "wybor_przedmiotu"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji pozwalającej na obliczenie dokładnej liczby punktów dla Twojego przypadku, ponieważ nie podano wartości punktów P (wyników w skali 0-100) dla Twoich przedmiotów maturalnych, a jedynie ich procentowe wyniki [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 1.5,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 29",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 19–20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14"
+      ],
+      "ctx_tokens": 17657,
+      "recall@1": 0.5,
+      "recall@3": 0.5,
+      "recall@5": 0.5,
+      "recall@7": 0.5,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17"
+      ]
+    },
+    {
+      "id": "c9",
+      "question": "Jestem technikiem elektronikiem. Na dyplomie mam wyniki egzaminów 86%, 91% i 77%. Z matury rozszerzonej mam matematykę 70%, fizykę 60% i angielski 80%. Ile punktów dostanę na Elektronikę?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "technik"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji pozwalającej na obliczenie dokładnej liczby punktów dla Twojego przypadku, ponieważ nie określono, które konkretnie wyniki z egzaminów zawodowych (86%, 91% lub 77%) mają zostać uwzględnione w procesie kwalifikacji [6].\n\nMożna jedynie wskazać dostępne dane dla kierunku Elektronika (studia niestacjonarne I stopnia):\n- Współczynnik wagowy dla zawodu technik elektronik wynosi 1,00 [7].\n- Współczynniki wagowe dla przedmiotów to: matematyka (MAT) 1,00, fizyka (FIZ) 1,00, chemia (CHEM) 0,75, informatyka (INF) 0,75, biologia (BIOL) 0,50, geografia (GEO) – brak danych w tabeli dla tego kierunku, wiedza o społeczeństwie (WOS) – brak danych, język polski (JP) – brak danych, historia (HIS) – brak danych, język obcy (JO) 0,25 [1].\n- Punkty z matematyki, przedmiotu do wyboru lub dyplomu technika oraz języka obcego są mnożone przez odpowiednie współczynniki wagowe [6].",
+      "citations": [
+        6,
+        7,
+        1
+      ],
+      "latency_s": 4.2,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": 0,
+      "retrieved": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 6",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 6–7",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 9",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 13–15"
+      ],
+      "ctx_tokens": 21099,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.25,
+      "recall@7": 0.25,
+      "complete@7": false,
+      "mrr": 0.25,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p19",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p20"
+      ]
+    },
+    {
+      "id": "c10",
+      "question": "Mam dyplom technika budownictwa z wynikami 81% i 88%. Z rozszerzeń mam matematykę 70%, fizykę 55% i angielski 60%. Ile punktów uzyskam na Budownictwie w Warszawie?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "technik",
+        "wybor_przedmiotu"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby na obliczenie dokładnej liczby punktów, ponieważ nie podano wzoru na sumowanie punktów z poszczególnych przedmiotów i kwalifikacji zawodowych.\n\nMożna jedynie określić współczynniki wagowe dla wymienionych przez Ciebie elementów na kierunku Budownictwo/Civil Engineering w Warszawie (studia stacjonarne I stopnia):\n- dyplom technika budownictwa: 0,75 [1],\n- matematyka: 1,00 [6],\n- fizyka: 1,00 [6],\n- język obcy: 0,25 [6].",
+      "citations": [
+        1,
+        6
+      ],
+      "latency_s": 2.97,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 13–15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26"
+      ],
+      "ctx_tokens": 23450,
+      "recall@1": 0.25,
+      "recall@3": 0.25,
+      "recall@5": 0.25,
+      "recall@7": 0.5,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p19"
+      ]
+    },
+    {
+      "id": "c11",
+      "question": "Mam dyplom technika logistyka z wynikiem 90%. Z rozszerzeń: matematyka 60%, geografia 80%, angielski 70%. Ile punktów dostanę na Transport?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "technik"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby obliczyć dokładną liczbę punktów dla kandydata, ponieważ nie podano wzoru na sumowanie punktów z poszczególnych składowych (matematyki, geografii, języka obcego oraz dyplomu technika) [1][2][3][4].",
+      "citations": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "latency_s": 2.03,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 13–15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 13",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26"
+      ],
+      "ctx_tokens": 24750,
+      "recall@1": 0.25,
+      "recall@3": 0.5,
+      "recall@5": 0.5,
+      "recall@7": 0.5,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p19"
+      ]
+    },
+    {
+      "id": "c12",
+      "question": "Zdałam maturę IB: Mathematics HL na 6 i Physics HL na 5. Ile punktów uzyskam na Informatykę Stosowaną?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "IB"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, które pozwoliłyby obliczyć dokładną liczbę punktów dla Twojego przypadku, ponieważ brakuje danych o systemie oceniania IB (International Baccalaureate) w kontekście przeliczania konkretnych wyników na punkty P [6]. Dokumenty określają jedynie zasady dla systemów brytyjskiego i irlandzkiego oraz amerykańskiego [6].",
+      "citations": [
+        6
+      ],
+      "latency_s": 1.62,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 9",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 19–20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 29"
+      ],
+      "ctx_tokens": 16712,
+      "recall@1": 0.0,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 0.3333333333333333,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p18"
+      ]
+    },
+    {
+      "id": "c13",
+      "question": "Jestem wyróżnionym finalistą Konkursu Chemicznego PW. Na maturze rozszerzonej mam matematykę 75%, chemię 55% i angielski 80%. Ile punktów dostanę na Inżynierię Chemiczną i Procesową?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "konkursy"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "Laureatom i finalistom wybranych konkursów zostanie przyznana w procedurze kwalifikacyjnej liczba punktów P z odpowiednich przedmiotów równa 100 [1]. Dokumenty nie zawierają informacji, czy Konkurs Chemiczny PW znajduje się na liście konkursów uprawniających do takiego przyznania punktów.",
+      "citations": [
+        1
+      ],
+      "latency_s": 1.59,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Progi_punktowe_PW_2025_2026.csv, w. 18–38",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 9–10",
+        "Progi_punktowe_PW_2025_2026.csv, w. 1–17",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12"
+      ],
+      "ctx_tokens": 14719,
+      "recall@1": 0.3333333333333333,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p29"
+      ]
+    },
+    {
+      "id": "c14",
+      "question": "Mam maturę europejską (EB): matematyka 8,5, fizyka 7,2 (egzaminy pisemne). Ile punktów uzyskam na Mechanikę i Budowę Maszyn (Wydział Mechaniczny Technologiczny)?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "EB"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, które pozwoliłyby obliczyć liczbę punktów dla maturzysty zdającej egzaminy w ramach European Baccalaureate (EB).",
+      "citations": [],
+      "latency_s": 1.84,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 11–12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21"
+      ],
+      "ctx_tokens": 23384,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 0.14285714285714285,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p18"
+      ]
+    },
+    {
+      "id": "c15",
+      "question": "Zdawałem angielski na poziomie dwujęzycznym i z części pisemnej mam 84%. Mam też rozszerzoną matematykę 80% i informatykę 70%. Ile punktów będę mieć na Telekomunikacji?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "dwujezyczna"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby na obliczenie całkowitej liczby punktów dla Twojego przypadku, ponieważ brakuje danych o współczynnikach wagowych dla konkretnego trybu studiów (stacjonarne lub niestacjonarne), na które aplikujesz, oraz o tym, czy Twoje wyniki z matematyki i informatyki są traktowane jako przedmioty maturalne, czy inne.\n\nMożna jedynie określić sposób naliczania punktów dla poszczególnych składowych:\n- Za język angielski zdany na poziomie dwujęzycznym przyjmuje się 1,25 oceny z części pisemnej, jednak nie więcej niż 100 punktów [7].\n- W przypadku osób uzyskujących odpowiednik świadectwa dojrzałości poza polskim systemem edukacji (oraz systemami wymienionymi w pkt. 8 i 9), punkty $P$ oblicza się ze wzoru: $P = 100 \\times \\text{wynik liczbowy} / \\text{maksymalny możliwy wynik}$ [4].\n- Uzyskane punkty $P$ należy pomnożyć przez dany współczynnik wagowy $W$ [4].",
+      "citations": [
+        7,
+        4
+      ],
+      "latency_s": 4.29,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": 0,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 13–15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 19–20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 10–11"
+      ],
+      "ctx_tokens": 25855,
+      "recall@1": 0.3333333333333333,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p18"
+      ]
+    },
+    {
+      "id": "c16",
+      "question": "Zdawałem maturę w 2005 roku. Matematyka: podstawowa 80%, rozszerzona 60%. Geografia: podstawowa 80%, rozszerzona 70%. Angielski: tylko podstawowa 90%. Ile punktów uzyskam na Inżynierii Środowiska (Warszawa)?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "matura_2005_2006"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, które pozwoliłyby obliczyć liczbę punktów dla kandydata, który zdawał maturę w 2005 roku.",
+      "citations": [],
+      "latency_s": 1.45,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 13–15",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14"
+      ],
+      "ctx_tokens": 20692,
+      "recall@1": 0.0,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 0.5,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p18"
+      ]
+    },
+    {
+      "id": "c17",
+      "question": "Mam starą maturę (świadectwo dojrzałości ze szkoły, skala 6-stopniowa): matematyka bardzo dobry, fizyka celujący, angielski dobry. Ile punktów dostanę na Fizykę Techniczną?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "stara_matura"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, jak przeliczać oceny ze skali 6-stopniowej na punkty P [2].",
+      "citations": [
+        2
+      ],
+      "latency_s": 1.74,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": 0,
+      "retrieved": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 9",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26"
+      ],
+      "ctx_tokens": 23469,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 0.25,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p18"
+      ]
+    },
+    {
+      "id": "c18",
+      "question": "Mam zagraniczne świadectwo (spoza systemów wymienionych osobno), na którym maksymalny wynik z przedmiotu to 20. Z matematyki mam 16, a z fizyki 18. Ile punktów uzyskam na Energetykę?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "swiadectwo_zagraniczne"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W przypadku posiadania świadectwa z kraju spoza wymienionych systemów (Wielka Brytanii, Irlandii oraz USA), punkty P z przedmiotu oblicza się według wzoru: 100 x wynik liczbowy na świadectwie podzielony przez maksymalny możliwy do uzyskania wynik liczbowy w danym systemie [4].\n\nDla kierunku Energetyka/Power Engineering współczynniki wagowe wynoszą:\n- matematyka (MAT): 1,00 [1],\n- fizyka (FIZ): 0,75 [1].\n\nObliczenie punktów P:\n- Matematyka: 100 x (16 / 20) = 80 pkt [4].\n- Fizyka: 100 x (18 / 20) = 90 pkt [4].\n\nUzyskane punkty P należy pomnożyć przez dany współczynnik wagowy W [4]. W związku z tym:\n- Punkty z matematyki: 80 x 1,00 = 80 [1][4].\n- Punkty z fizyki: 90 x 0,75 = 67,5 [1][4].",
+      "citations": [
+        4,
+        1
+      ],
+      "latency_s": 3.42,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 19–20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 29"
+      ],
+      "ctx_tokens": 17485,
+      "recall@1": 0.3333333333333333,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.6666666666666666,
+      "recall@7": 0.6666666666666666,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17"
+      ]
+    },
+    {
+      "id": "c19",
+      "question": "Chcę iść na Przemysłowe Zastosowania Informatyki w PW Filii w Płocku. Mam z rozszerzeń: matematyka 70%, informatyka 90%, angielski 80%. Ile punktów uzyskam?",
+      "tags": [
+        "calc",
+        "I_stopien_stacjonarne",
+        "plock"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby na obliczenie dokładnej liczby punktów dla tego kierunku, ponieważ nie podano wzoru na sumowanie punktów, a jedynie współczynniki wagowe dla poszczególnych przedmiotów [2][6].\n\nDla kierunku Przemysłowe Zastosowania Informatyki na PW Filia w Płocku współczynniki wagowe wynoszą:\n- matematyka (MAT): 1,00 [2],\n- informatyka (INF): 0,75 [2],\n- język obcy (JO): 0,50 [2].",
+      "citations": [
+        2,
+        6
+      ],
+      "latency_s": 2.58,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Progi_punktowe_PW_2025_2026.csv, w. 1–17",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 13–15",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20"
+      ],
+      "ctx_tokens": 19428,
+      "recall@1": 0.0,
+      "recall@3": 0.5,
+      "recall@5": 0.5,
+      "recall@7": 0.5,
+      "complete@7": false,
+      "mrr": 0.5,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17"
+      ]
+    },
+    {
+      "id": "c20",
+      "question": "Jeśli na niestacjonarnym Zarządzaniu w Warszawie zostanie uruchomiona procedura kwalifikacyjna, ile punktów dostanę z rozszerzeń: matematyka 50%, geografia 60%, angielski 90%?",
+      "tags": [
+        "calc",
+        "I_stopien_niestacjonarne",
+        "licencjat"
+      ],
+      "category": "calc",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, które pozwoliłyby obliczyć liczbę punktów z podanych wyników egzaminów maturalnych.",
+      "citations": [],
+      "latency_s": 0.68,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 39",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 16–17",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 21–22",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 16",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 1",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Ogólne zasady",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 1"
+      ],
+      "ctx_tokens": 6661,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p7",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p8",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p9",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p12"
+      ]
+    }
+  ],
+  "summary": {
+    "questions": 20,
+    "errors": 0,
+    "recall@1": 0.225,
+    "recall@3": 0.346,
+    "recall@5": 0.392,
+    "recall@7": 0.446,
+    "complete@7": 0.05,
+    "mrr": 0.699,
+    "ctx_tokens": 18503.1,
+    "refusal_ok": 0.85,
+    "url_ok": null,
+    "citation_hit": 0.7,
+    "citation_precision": 0.578,
+    "latency_s": 2.277
+  },
+  "by_expected": {
+    "answer": {
+      "questions": 20,
+      "errors": 0,
+      "recall@1": 0.225,
+      "recall@3": 0.346,
+      "recall@5": 0.392,
+      "recall@7": 0.446,
+      "complete@7": 0.05,
+      "mrr": 0.699,
+      "ctx_tokens": 18503.1,
+      "refusal_ok": 0.85,
+      "url_ok": null,
+      "citation_hit": 0.7,
+      "citation_precision": 0.578,
+      "latency_s": 2.277
+    }
+  },
+  "by_category": {
+    "calc": {
+      "questions": 20,
+      "errors": 0,
+      "recall@1": 0.225,
+      "recall@3": 0.346,
+      "recall@5": 0.392,
+      "recall@7": 0.446,
+      "complete@7": 0.05,
+      "mrr": 0.699,
+      "ctx_tokens": 18503.1,
+      "refusal_ok": 0.85,
+      "url_ok": null,
+      "citation_hit": 0.7,
+      "citation_precision": 0.578,
+      "latency_s": 2.277
+    }
+  }
+}

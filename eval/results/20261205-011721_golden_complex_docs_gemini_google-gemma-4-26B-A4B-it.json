@@ -1,0 +1,1329 @@
+{
+  "config": {
+    "llm_base_url": "https://mg-endpoint-b7165c9e-060f-4d52-9a0c-48e11e2f2a41.europe-west4-748832755343.prediction.vertexai.goog/v1beta1/projects/723795345363/locations/europe-west4/endpoints/mg-endpoint-b7165c9e-060f-4d52-9a0c-48e11e2f2a41",
+    "llm_model": "google/gemma-4-26B-A4B-it",
+    "llm_temperature": 0.1,
+    "llm_reasoning_effort": "",
+    "max_retries": 50,
+    "embed_base_url": "http://localhost:11434/v1",
+    "embed_model": "qwen3-embedding:0.6b",
+    "embed_query_instruction": "Given a question, retrieve passages from the documents that answer it",
+    "data_dir": "data/raw",
+    "qdrant_url": "http://localhost:6333",
+    "collection": "docs_gemini",
+    "top_k": 7,
+    "chunking": {
+      "tokenizer": "Qwen/Qwen3-Embedding-0.6B",
+      "chunk_tokens": 512,
+      "overlap_tokens": 75,
+      "md_whole_file_tokens": 1500,
+      "md_parent_heading_level": 3,
+      "csv_parent_tokens": 512
+    },
+    "golden": "eval/golden_complex.jsonl",
+    "generate": true
+  },
+  "rows": [
+    {
+      "id": "x1",
+      "question": "Mam 80% z rozszerzonej matematyki, 60% z rozszerzonej fizyki i 70% z rozszerzonego angielskiego. Czy mam szansę na stacjonarną Informatykę Stosowaną?",
+      "tags": [
+        "complex",
+        "calc",
+        "progi",
+        "I_stopien_stacjonarne"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "Na podstawie przedstawionych dokumentów nie można określić, czy masz szansę na przyjęcie, ponieważ dokumenty nie zawierają informacji o progach punktowych lub wynikach, które gwarantują dostanie się na studia.\n\nDokumenty podają jedynie współczynniki wagowe dla przedmiotów maturalnych na kierunku Informatyka Stosowana (studia stacjonarne I stopnia):\n*   matematyka (MAT): 1,00 [1],\n*   fizyka (FIZ): 1,00 [1],\n*   język obcy (JO): 0,25 [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 2.73,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 4",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 8–9",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 5"
+      ],
+      "ctx_tokens": 20333,
+      "recall@1": 0.3333333333333333,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Progi_punktowe_PW_2025_2026.csv#r26"
+      ]
+    },
+    {
+      "id": "x2",
+      "question": "Mam z rozszerzeń: matematyka 80%, fizyka 60%, angielski 70%. Na które z kierunków Wydziału EiTI – Informatyka, Elektronika, Telekomunikacja – miałbym szansę, patrząc na zeszłoroczne progi?",
+      "tags": [
+        "complex",
+        "calc",
+        "progi",
+        "I_stopien_stacjonarne"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "Na podstawie zeszłorocznych progów punktowych dla Wydziału Elektroniki i Technik Informacyjnych (dla studiów I stopnia) sytuacja przedstawia się następująco:\n\n*   **Informatyka**: prog punktowy wynosił 187 [3].\n*   **Elektronika**: prog punktowy wynosił 149 [7].\n*   **Telekomunikacja**: prog punktowy wynosił 136 [3].",
+      "citations": [
+        3,
+        7
+      ],
+      "latency_s": 1.8,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 6",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Progi_punktowe_PW_2025_2026.csv, w. 18–38",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 6–7",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 15–16",
+        "Progi_punktowe_PW_2025_2026.csv, w. 1–17"
+      ],
+      "ctx_tokens": 8857,
+      "recall@1": 0.0,
+      "recall@3": 0.5,
+      "recall@5": 0.5,
+      "recall@7": 0.6666666666666666,
+      "complete@7": false,
+      "mrr": 0.5,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p21"
+      ]
+    },
+    {
+      "id": "x3",
+      "question": "Mam z rozszerzeń: matematyka 75%, biologia 88%, chemia 60%, angielski 90%. Czy dostanę się na Biotechnologię?",
+      "tags": [
+        "complex",
+        "calc",
+        "progi",
+        "I_stopien_stacjonarne"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby określić, czy zostanie Pan/Pani przyjęty/a na kierunek Biotechnologia. Dokumenty zawierają jedynie współczynniki wagowe dla przedmiotów maturalnych [1], [3], ale nie podają progów punktowych ani zasad ustalania ostatecznej listy rankingowej.",
+      "citations": [
+        1,
+        3
+      ],
+      "latency_s": 1.59,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 29",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14"
+      ],
+      "ctx_tokens": 18231,
+      "recall@1": 0.3333333333333333,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Progi_punktowe_PW_2025_2026.csv#r11"
+      ]
+    },
+    {
+      "id": "x4",
+      "question": "Mam z rozszerzeń: matematyka 60%, fizyka 70%, angielski 80%. Czy mam szansę na Matematykę albo na Matematykę i Analizę Danych?",
+      "tags": [
+        "complex",
+        "calc",
+        "progi",
+        "I_stopien_stacjonarne"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, które pozwoliłyby określić szansę kandydata na przyjęcie na studia na podstawie podanych wyników procentowych. Dokumenty zawierają jedynie współczynniki wagowe dla poszczególnych przedmiotów [1][2][3].",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "latency_s": 1.7,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.3333333333333333,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 11–12",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25"
+      ],
+      "ctx_tokens": 17484,
+      "recall@1": 0.25,
+      "recall@3": 0.25,
+      "recall@5": 0.25,
+      "recall@7": 0.25,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Progi_punktowe_PW_2025_2026.csv#r42",
+        "Progi_punktowe_PW_2025_2026.csv#r43"
+      ]
+    },
+    {
+      "id": "x5",
+      "question": "Jestem technikiem elektronikiem z wynikami z dyplomu 86%, 91% i 77%. Z matury rozszerzonej mam matematykę 70%, fizykę 60%, angielski 80%. Czy mam szansę na Elektronikę na EiTI?",
+      "tags": [
+        "complex",
+        "calc",
+        "progi",
+        "technik",
+        "I_stopien_stacjonarne"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "Na podstawie dokumentów można określić następujące informacje dotyczące Twojej sytuacji:\n\n1.  **Kierunek i stopień studiów**: Elektronika na Wydziale Elektroniki i Technik Informacyjnych (EiTI) jest dostępna jako studia I stopnia (inżynierskie) [3] oraz studia II stopnia (magisterskie) [1].\n2.  **Uwzględnienie dyplomu technika**:\n    *   Na studiach **I stopnia** (stacjonarnych) dyplom technika elektronika jest uwzględniany, a współczynnik wagowy (W) dla oceny z kwalifikacji zawodowych wynosi **1,00** [4].\n    *   Na studiach **II stopnia** (stacjonarnych) dokumenty nie podają informacji o uwzględnianiu dyplomu technika w procesie kwalifikacji [1].\n3.  **Współczynniki maturalne (dla studiów I stopnia)**:\n    *   Matematyka (MAT): **1,00** [6].\n    *   Fizyka (FIZ): **1,00** [6].\n    *   Język obcy (JO): **0,25** [6].\n\nDokumenty nie zawierają informacji, które pozwoliłyby na obliczenie Twojej punktacji ani na określenie, czy Twoje wyniki są wystarczające, aby mieć szansę na przyjęcie (brak progów punktowych lub list rankingowych).",
+      "citations": [
+        3,
+        1,
+        4,
+        6
+      ],
+      "latency_s": 4.83,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 6",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 6–7",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 13–15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25"
+      ],
+      "ctx_tokens": 22797,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.16666666666666666,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 0.25,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p19",
+        "Progi_punktowe_PW_2025_2026.csv#r17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p39"
+      ]
+    },
+    {
+      "id": "x6",
+      "question": "Mam maturę IB: Mathematics HL 6, Physics HL 5. Czy mogę aplikować na anglojęzyczny Computer Science na EiTI i czy mam szansę się dostać?",
+      "tags": [
+        "complex",
+        "calc",
+        "progi",
+        "IB",
+        "jezyk_angielski"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "O przyjęcie na studia prowadzone w języku angielskim mogą ubiegać się kandydaci, którzy posiadają maturę IB/EB [2][4].\n\nW ofercie studiów stacjonarnych II stopnia na Wydziale Elektroniki i Technik Informacyjnych (EiTI) znajduje się kierunek Computer Science, na którym językiem wykładowym jest język angielski [7].\n\nDokumenty nie zawierają informacji, które pozwoliłyby określić Twoje szanse na dostanie się na ten kierunek.",
+      "citations": [
+        2,
+        4,
+        7
+      ],
+      "latency_s": 1.6,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.3333333333333333,
+      "retrieved": [
+        "Certyfikaty potwierdzające znajomość języka angielskiego 2026_2027.pdf, s. 1",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Studia w języku angielskim",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 19–20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 16",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Certyfikaty potwierdzające znajomość języka angielskiego 2026_2027.pdf, s. 2",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 6"
+      ],
+      "ctx_tokens": 7057,
+      "recall@1": 0.0,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 0.5,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p18",
+        "Progi_punktowe_PW_2025_2026.csv#r15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p5"
+      ]
+    },
+    {
+      "id": "x7",
+      "question": "Mam z rozszerzeń: matematyka 70%, informatyka 90%, angielski 80%. Czy mam szansę na Przemysłowe Zastosowania Informatyki w Płocku?",
+      "tags": [
+        "complex",
+        "calc",
+        "progi",
+        "plock",
+        "edge_case"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby określić szansę na przyjęcie na ten konkretny kierunek na podstawie podanych wyników egzaminów maturalnych.",
+      "citations": [],
+      "latency_s": 1.72,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 13–15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 18",
+        "Progi_punktowe_PW_2025_2026.csv, w. 1–17",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 34"
+      ],
+      "ctx_tokens": 19327,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.25,
+      "complete@7": false,
+      "mrr": 0.16666666666666666,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p34"
+      ]
+    },
+    {
+      "id": "x8",
+      "question": "Mam dyplom technika logistyka z wynikiem 90%, a z rozszerzeń matematykę 60%, geografię 80% i angielski 70%. Czy dostanę się na Transport?",
+      "tags": [
+        "complex",
+        "calc",
+        "progi",
+        "technik"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "Na podstawie przedstawionych dokumentów nie można jednoznacznie stwierdzić, czy zostanie Pan/Pani przyjęty/a na kierunek Transport, ponieważ dokumenty nie określają progów punktowych ani dokładnego sposobu przeliczania ocen na punkty kwalifikacyjne.\n\nMożna jednak wskazać następujące informacje dotyczące Pana/Pani danych:\n\n*   **Dyplom technika logistyka:**\n    *   Na studiach stacjonarnych I stopnia dyplom ten może być uwzględniony na kierunku Transport ze współczynnikiem wagowym 1,00 [1].\n    *   Na studiach niestacjonarnych I stopnia dyplom ten może być uwzględniony na kierunku Transport ze współczynnikiem wagowym 1,00 [2].\n*   **Przedmioty szkolne (współczynniki wagowe):**\n    *   Dla kierunku Transport na studiach stacjonarnych I stopnia: matematyka (MAT) ma wagę 1,00, geografia (GEO) 0,50, a język obcy (JO) 0,25 [3].\n    *   Dla kierunku Transport na studiach stacjonarnych I stopnia (PW Filia w Płocku): matematyka (MAT) ma wagę 1,00, geografia (GEO) 0,50, a język obcy (JO) 0,50 [3].\n    *   Dla kierunku Transport na studiach niestacjonarnych I stopnia: matematyka (MAT) ma wagę 1,00, geografia (GEO) 0,50, a język obcy (JO) 0,25 [2].",
+      "citations": [
+        1,
+        2,
+        3
+      ],
+      "latency_s": 5.2,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.6666666666666666,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 13–15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 14–15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 13",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26"
+      ],
+      "ctx_tokens": 22775,
+      "recall@1": 0.2,
+      "recall@3": 0.4,
+      "recall@5": 0.4,
+      "recall@7": 0.4,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p19",
+        "Progi_punktowe_PW_2025_2026.csv#r62"
+      ]
+    },
+    {
+      "id": "x9",
+      "question": "Mam 80% z matematyki podstawowej, 70% z rozszerzonego WOS-u i 90% z rozszerzonego angielskiego. Mam szansę na Administrację Zarządczą?",
+      "tags": [
+        "complex",
+        "calc",
+        "progi",
+        "matura_podstawowa"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby określić szansę na dostanie się na dany kierunek (np. poprzez porównanie wyników z progami punktowymi). Dokumenty zawierają jedynie zasady obliczania punktów kwalifikacyjnych oraz współczynniki wagowe dla poszczególnych przedmiotów [1][2][7].",
+      "citations": [
+        1,
+        2,
+        7
+      ],
+      "latency_s": 1.39,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.3333333333333333,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 24",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 3–4",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 19–20",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12"
+      ],
+      "ctx_tokens": 12452,
+      "recall@1": 0.3333333333333333,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Progi_punktowe_PW_2025_2026.csv#r3"
+      ]
+    },
+    {
+      "id": "x10",
+      "question": "Z rozszerzeń mam matematykę 65%, geografię 90%, fizykę 70% i angielski 60%. Czy dostanę się na Gospodarkę Przestrzenną?",
+      "tags": [
+        "complex",
+        "calc",
+        "progi"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby określić, czy zostaniesz przyjęty na kierunek Gospodarka Przestrzenna, ponieważ nie podano progów punktowych ani sposobu przeliczania konkretnych wyników procentowych na punkty kwalifikacyjne.",
+      "citations": [],
+      "latency_s": 1.51,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 4",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 15–16"
+      ],
+      "ctx_tokens": 16551,
+      "recall@1": 0.3333333333333333,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Progi_punktowe_PW_2025_2026.csv#r30"
+      ]
+    },
+    {
+      "id": "x11",
+      "question": "Mam z rozszerzeń matematykę 85%, fizykę 90% i angielski 80%. Czy mam szansę na Mechanikę i Projektowanie Maszyn na MEiL?",
+      "tags": [
+        "complex",
+        "calc",
+        "progi",
+        "edge_case"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "Na podstawie przedstawionych dokumentów nie można określić, czy masz szansę na przyjęcie, ponieważ dokumenty nie zawierają informacji o progach punktowych ani o tym, jakie konkretnie wyniki są wymagane do uzyskania miejsca na danym kierunku.\n\nMożna jedynie wskazać parametry dotyczące tego kierunku:\n- Na kierunku Mechanika i Projektowanie Maszyn na Wydziale Mechanicznym Energetyki i Lotnictwa (MEiL) stosowany jest współczynnik wagowy 1,00 dla matematyki, 1,00 dla fizyki oraz 0,25 dla języka obcego [2].\n- W przypadku studiów drugiego stopnia na tym kierunku, procedura kwalifikacyjna jest zróżnicowana, a sposobem kwalifikacji jest analiza dokumentów, rozmowa kwalifikacyjna lub egzamin [2][3][5].",
+      "citations": [
+        2,
+        3,
+        5
+      ],
+      "latency_s": 3.3,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.3333333333333333,
+      "retrieved": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 11–12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26"
+      ],
+      "ctx_tokens": 22459,
+      "recall@1": 0.0,
+      "recall@3": 0.25,
+      "recall@5": 0.25,
+      "recall@7": 0.25,
+      "complete@7": false,
+      "mrr": 0.3333333333333333,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Progi_punktowe_PW_2025_2026.csv#r47",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p31"
+      ]
+    },
+    {
+      "id": "x12",
+      "question": "Mam z rozszerzeń matematykę 100%, informatykę 95% i angielski 90%. Czy dostanę się na Cyberbezpieczeństwo?",
+      "tags": [
+        "complex",
+        "calc",
+        "progi"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby odpowiedzieć na to pytanie, ponieważ nie podano wzoru obliczania punktów kwalifikacyjnych ani progów punktowych obowiązujących w roku akademickim 2026/2027.",
+      "citations": [],
+      "latency_s": 1.83,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 6",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 6–7",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Progi_punktowe_PW_2025_2026.csv, w. 1–17"
+      ],
+      "ctx_tokens": 20214,
+      "recall@1": 0.3333333333333333,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.6666666666666666,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17"
+      ]
+    },
+    {
+      "id": "x13",
+      "question": "Jestem finalistą Olimpiady Informatycznej i w tym roku zdaję maturę. Czy dostanę się na Inżynierię i Analizę Danych, gdzie próg był bardzo wysoki?",
+      "tags": [
+        "complex",
+        "olimpiady",
+        "progi"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "Laureatom i finalistom wybranych konkursów zostanie przyznana w procedurze kwalifikacyjnej liczba punktów P z odpowiednich przedmiotów równa 100 [1]. Olimpiady i konkursy uprawniające do przyjęcia na studia bez postępowania kwalifikacyjnego opartego na wynikach egzaminu maturalnego są przedstawione w Tabeli nr 4 (dokument nie zawiera tej tabeli) [1]. Dokumenty nie zawierają informacji o progach punktowych dla kierunku Inżynieria i Analiza Danych.",
+      "citations": [
+        1
+      ],
+      "latency_s": 2.14,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": 0,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 9–10",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14"
+      ],
+      "ctx_tokens": 17412,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p29",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Progi_punktowe_PW_2025_2026.csv#r41"
+      ]
+    },
+    {
+      "id": "x14",
+      "question": "Jestem wyróżnionym finalistą Konkursu PW STEM. Czy mogę dzięki temu dostać się bez punktów z matury na Informatykę Stosowaną albo na Elektrotechnikę, i do kiedy muszę przesłać dokument?",
+      "tags": [
+        "complex",
+        "olimpiady",
+        "terminy"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "Jako wyróżniony finalista Konkursu PW STEM:\n\n*   **Informatyka Stosowana:** Tak, możesz otrzymać maksymalną liczbę punktów bez względu na wyniki z egzaminu maturalnego [1].\n*   **Elektrotechnika:** Nie, uprawnienie to przysługuje jedynie laureatom Konkursu PW STEM [1].\n*   **Termin przesłania dokumentu:** Skany dyplomów laureatów/finalistów należy przesłać poprzez system IRK do ostatniego dnia zapisów [3][7].",
+      "citations": [
+        1,
+        3,
+        7
+      ],
+      "latency_s": 1.87,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.6666666666666666,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 26–28",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Konkursy o indeks PW",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 39",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Progi_punktowe_PW_2025_2026.csv, w. 1–17",
+        "Progi_punktowe_PW_2025_2026.csv, w. 18–38",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 33"
+      ],
+      "ctx_tokens": 13521,
+      "recall@1": 0.3333333333333333,
+      "recall@3": 0.6666666666666666,
+      "recall@5": 0.6666666666666666,
+      "recall@7": 0.6666666666666666,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p29"
+      ]
+    },
+    {
+      "id": "x15",
+      "question": "Mam 75% z rozszerzonego angielskiego. Czy mogę aplikować na Computer Science na EiTI, a jeśli nie, co mogę zrobić?",
+      "tags": [
+        "complex",
+        "jezyk_angielski",
+        "certyfikaty"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "Na podstawie dostarczonych dokumentów nie ma informacji, czy wynik 75% z rozszerzonego języka angielskiego pozwala na aplikowanie na kierunek Computer Science na Wydziale Elektroniki i Technik Informacyjnych. Dokumenty zawierają jedynie listę akceptowanych certyfikatów językowych [7], a nie wymagania dotyczące procentowych wyników z egzaminu maturalnego.",
+      "citations": [
+        7
+      ],
+      "latency_s": 1.1,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 6",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 24",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 8",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 6–7",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 5",
+        "Certyfikaty potwierdzające znajomość języka angielskiego 2026_2027.pdf, s. 1"
+      ],
+      "ctx_tokens": 6216,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.4,
+      "complete@7": false,
+      "mrr": 0.16666666666666666,
+      "missing_sources": [
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md#Zasady przyjęć na studia stacjonarne I stopnia > Studia w języku angielskim",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p33",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p34"
+      ]
+    },
+    {
+      "id": "x16",
+      "question": "Skończyłam polskojęzyczne studia I stopnia i chcę od października iść na stacjonarne Data Science (II stopień). Co muszę spełnić, jak wygląda kwalifikacja, ile jest miejsc i kiedy są zapisy?",
+      "tags": [
+        "complex",
+        "II_stopien_stacjonarne",
+        "jezyk_angielski"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji o kierunku studiów „Data Science”.",
+      "citations": [],
+      "latency_s": 0.76,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 30–31",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 31",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 1",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 16–17",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 7–8",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 21–22"
+      ],
+      "ctx_tokens": 8227,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p21",
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p26",
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p29",
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p17",
+        "Certyfikaty potwierdzające znajomość języka angielskiego 2026_2027.pdf#p1"
+      ]
+    },
+    {
+      "id": "x17",
+      "question": "Mam 17 lat i zostałam zakwalifikowana na studia stacjonarne I stopnia w Warszawie. Co muszę przynieść i kiedy?",
+      "tags": [
+        "complex",
+        "dokumenty",
+        "niepelnoletni"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "W przypadku zakwalifikowania się na studia stacjonarne I stopnia prowadzone w Warszawie (z wyłączeniem kierunku Architektura), należy:\n\n*   **Przedstawić oryginały wymaganych dokumentów** w terminie od **20 lipca do 23 lipca** (do godziny 15:00 w dniu 23 lipca) [2].\n\nJeśli chodzi o kierunek **Architektura** (jednolite studia magisterskie), terminy i obowiązki są następujące:\n\n*   **Przedstawić oryginały dokumentów** w terminie od **20 lipca do 22 lipca** (do godziny 15:00 w dniu 22 lipca) [2].\n*   W przypadku zakwalifikowania w **turze uzupełniającej**, oryginały należy przedstawić w terminie od **27 lipca do 28 lipca** (do godziny 15:00 w dniu 28 lipca) [2].\n\nDodatkowo, aby zostać przyjętym w poczet studentów, po zakwalifikowaniu należy również złożyć ślubowanie studenckie [1].",
+      "citations": [
+        2,
+        1
+      ],
+      "latency_s": 2.46,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Ogólne zasady",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 39",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 1",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 21–22",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 1",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 30–31"
+      ],
+      "ctx_tokens": 6023,
+      "recall@1": 0.0,
+      "recall@3": 0.25,
+      "recall@5": 0.25,
+      "recall@7": 0.25,
+      "complete@7": false,
+      "mrr": 0.5,
+      "missing_sources": [
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md#Zasady przyjęć na studia stacjonarne I stopnia > Składanie dokumentów na studia > Podstawowe informacje",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md#Zasady przyjęć na studia stacjonarne I stopnia > Składanie dokumentów na studia > Kandydaci z polskim świadectwem",
+        "Zgoda rodziców na podjęcie studiów przez osobę niepełnoletnią. Rekrutacja PW 2026_2027.pdf#p1"
+      ]
+    },
+    {
+      "id": "x18",
+      "question": "Nie dam rady osobiście złożyć dokumentów po zakwalifikowaniu. Czy ktoś może to zrobić za mnie i co musi mieć?",
+      "tags": [
+        "complex",
+        "dokumenty",
+        "upowaznienie"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "Tak, dokumenty mogą być przedstawione przez upoważnioną osobę (pełnomocnika) [3][5]. Osoba upoważniona musi wylegitymować się swoim dokumentem tożsamości w momencie składania dokumentów [1]. Odpowiedni formularz upoważnienia jest dostępny na stronie internetowej uczelni [3][5].",
+      "citations": [
+        3,
+        5,
+        1
+      ],
+      "latency_s": 1.28,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.3333333333333333,
+      "retrieved": [
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 12–13",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 35",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Składanie dokumentów na studia",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 40",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 36",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 19",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 37–38"
+      ],
+      "ctx_tokens": 9376,
+      "recall@1": 0.0,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 0.3333333333333333,
+      "missing_sources": [
+        "Upoważnienie 2026_2027.pdf#p1",
+        "Upoważnienie 2026_2027.pdf#p2"
+      ]
+    },
+    {
+      "id": "x19",
+      "question": "Czy mogę jednocześnie startować na stacjonarną Informatykę w Warszawie i na Przemysłowe Zastosowania Informatyki w Płocku?",
+      "tags": [
+        "complex",
+        "procedura",
+        "plock"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "W dostarczonych dokumentach nie ma informacji, czy możliwe jest jednoczesne ubieganie się o przyjęcie na dwa różne kierunki studiów.",
+      "citations": [],
+      "latency_s": 1.25,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 4",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 1",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 16–17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 2"
+      ],
+      "ctx_tokens": 15936,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md#Zasady przyjęć na studia stacjonarne I stopnia > Ogólne zasady",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p31"
+      ]
+    },
+    {
+      "id": "x20",
+      "question": "Kończę Informatykę I stopnia na EiTI. Na jakich zasadach mogę kontynuować stacjonarną Informatykę II stopnia na tym samym wydziale i jakie dokumenty muszę złożyć?",
+      "tags": [
+        "complex",
+        "II_stopien_stacjonarne"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "Dla kierunku Informatyka na Wydziale Elektroniki i Technik Informacyjnych (studia stacjonarne II stopnia) obowiązują następujące zasady:\n\n*   **Procedura kwalifikacyjna:** jest to procedura zróżnicowana [5].\n*   **Preferencje dla absolwentów:** osoby podejmujące studia bez zmiany wydziału i kierunku studiów, które uzyskały minimalny wynik studiów pierwszego stopnia na poziomie „dobry” (db), mogą ubiegać się o preferencje [5].\n*   **Udział miejsc preferencyjnych:** dla tej grupy przewidziano 80% miejsc [5].\n*   **Sposób kwalifikacji:** odbywa się poprzez analizę dokumentów lub rozmowę kwalifikacyjną [5].\n\nW dokumentach nie ma informacji o wykazie dokumentów, które należy złożyć [].",
+      "citations": [
+        5
+      ],
+      "latency_s": 2.48,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 4",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 8–9",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 8",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 6",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 24"
+      ],
+      "ctx_tokens": 10324,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.2,
+      "recall@7": 0.2,
+      "complete@7": false,
+      "mrr": 0.2,
+      "missing_sources": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p28",
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p21",
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p17",
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p18"
+      ]
+    },
+    {
+      "id": "x21",
+      "question": "Chcę zacząć stacjonarną Informatykę II stopnia na EiTI od semestru letniego. Czy to możliwe i jakie są terminy?",
+      "tags": [
+        "complex",
+        "II_stopien_stacjonarne",
+        "terminy"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji o możliwości rozpoczęcia studiów stacjonarnych II stopnia na kierunku Informatyka na Wydziale Elektroniki i Technik Informacyjnych od semestru letniego ani o terminach rekrutacji.",
+      "citations": [],
+      "latency_s": 0.84,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 4",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 24",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 6",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 8–9",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 8",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 19",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 6–7"
+      ],
+      "ctx_tokens": 3907,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p28",
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p30"
+      ]
+    },
+    {
+      "id": "x22",
+      "question": "Czym różni się Informatyka Stosowana I stopnia na studiach stacjonarnych od niestacjonarnych na Wydziale Elektrycznym?",
+      "tags": [
+        "complex",
+        "porownanie",
+        "I_stopien"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "Różnice między studiami Informatyka Stosowana I stopnia na Wydziale Elektrycznym są następujące:\n\n*   **Tryb studiów:** studia stacjonarne są prowadzone w trybie stacjonarnym [3], natomiast studia niestacjonarne odbywają się w trybie zaoczny na odległość (przez Internet) [7].\n*   **Czas trwania studiów:** studia stacjonarne trwają 7 semestrów [3], a studia niestacjonarne 8 semestrów [7].\n*   **Limit miejsc:** na studiach stacjonarnych limit wynosi 90 miejsc [3], natomiast na niestacjonarnych limit jest podzielony na 75 miejsc (X) oraz 30 miejsc (II) [7].\n*   **Specjalność:** na studiach stacjonarnych dostępne są specjalności: inżynieria danych i multimedia, inżynieria komputerowa oraz inżynieria oprogramowania [3], natomiast na niestacjonarnych specjalnością jest informatyka stosowana [7].",
+      "citations": [
+        3,
+        7
+      ],
+      "latency_s": 2.38,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 4",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 8",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 8–9",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 3–4",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 6",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 4"
+      ],
+      "ctx_tokens": 6592,
+      "recall@1": 0.0,
+      "recall@3": 0.14285714285714285,
+      "recall@5": 0.14285714285714285,
+      "recall@7": 0.2857142857142857,
+      "complete@7": false,
+      "mrr": 0.3333333333333333,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p2",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p2",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p7"
+      ]
+    },
+    {
+      "id": "x23",
+      "question": "Jestem technikiem informatykiem. Na które warszawskie kierunki stacjonarne mój dyplom liczy się z wagą 1,00 i co muszę zrobić, żeby został uwzględniony?",
+      "tags": [
+        "complex",
+        "technik",
+        "agregacja"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, aby dyplom technika był uwzględniany przy obliczaniu punktów kwalifikacyjnych z wagą 1,00. Dokumenty wspominają jedynie o uwzględnianiu dyplomów potwierdzających kwalifikacje zawodowe na poziomie technika budownictwa [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 1.12,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 39",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 16–17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 1",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 21–22",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 1",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 16"
+      ],
+      "ctx_tokens": 8354,
+      "recall@1": 0.16666666666666666,
+      "recall@3": 0.16666666666666666,
+      "recall@5": 0.16666666666666666,
+      "recall@7": 0.16666666666666666,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p22",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p23",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p24",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p33"
+      ]
+    },
+    {
+      "id": "x24",
+      "question": "Mam przyznane z grantu stypendium doktoranckie na 4 lata i chcę wejść do Szkoły Doktorskiej PW poza harmonogramem rekrutacji. Jak to wygląda?",
+      "tags": [
+        "complex",
+        "doktorat"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "Rekrutacja w ramach projektu (np. przy posiadaniu stypendium z zewnętrznego projektu lub programu) może odbywać się poza terminami przewidzianymi w harmonogramie rekrutacji [2].\n\nW takim przypadku procedura wygląda następująco:\n\n*   **Warunki wstępne:** Musisz posiadać potwierdzenie o pozytywnym zakwalifikowaniu się do projektu (np. protokół z postępowania konkursowego) oraz przedłożyć oświadczenie dotyczące finansowania stypendium doktoranckiego w ramach projektu [2].\n*   **Rejestracja i dokumenty:** Rekrutacja poza harmonogramem odbywa się bez wykorzystania systemu IRK [2]. W celu uzyskania formularzy poszczególnych dokumentów rekrutacyjnych należy skontaktować się z Przewodniczącym Komisji Rekrutacyjnej Szkoły Doktorskiej, który jest również osobą właściwą do wszelkich ustaleń formalno-organizacyjnych [2].\n*   **Przebieg postępowania:**\n    *   Dostarczenie potwierdzenia zakwalifikowania się do projektu oraz oświadczenia o finansowaniu [2].\n    *   Kontakt z Przewodniczącym Komisji Rekrutacyjnej w celu ustalenia terminów postępowania konkursowego i uzyskania formularzy [2].\n    *   Udział w postępowaniu konkursowym prowadzonym przez zespół kwalifikacyjny z danej dyscypliny naukowej (w szczególności w rozmowie kwalifikacyjnej, o której terminie powiadomi Cię przewodniczący zespołu kwalifikacyjnego) [2].\n    *   Ogłoszenie wyników postępowania i decyzji o przyjęciu [2].",
+      "citations": [
+        2
+      ],
+      "latency_s": 3.41,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Zrzut_informacyjny_doktorat.md, Zasady przyjęć na doktorat > Ogólne zasady",
+        "Zrzut_informacyjny_doktorat.md, Zasady przyjęć na doktorat > Rekrutacja w ramach projektów",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 2",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 3–4",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 1",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 16–17",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Ogólne zasady"
+      ],
+      "ctx_tokens": 5705,
+      "recall@1": 0.3333333333333333,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "x25",
+      "question": "Kończę studia I stopnia, ale nie mam jeszcze dyplomu. Czy mogę złożyć papiery na stacjonarne studia II stopnia i na studia podyplomowe?",
+      "tags": [
+        "complex",
+        "II_stopien",
+        "podyplomowe"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "W przypadku studiów stacjonarnych II stopnia warunkiem koniecznym przyjęcia jest ukończenie studiów pierwszego stopnia lub jednolitych studiów magisterskich [6].\n\nW przypadku studiów podyplomowych, jeśli nie posiadasz jeszcze dyplomu, musisz zgłosić się do sekretariatu wybranych studiów podyplomowych, aby uzupełnić udostępniony przez nich wniosek oraz złożyć oświadczenie o byciu absolwentem (zobowiązanie do przedstawienia dyplomu ukończenia studiów wyższych niezwłocznie po jego wydaniu) [2].",
+      "citations": [
+        6,
+        2
+      ],
+      "latency_s": 1.72,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Ogólne zasady",
+        "Zrzut_informacyjny_studia_podyplomowe.md",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 32",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 12–13",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Składanie dokumentów na studia",
+        "Zrzut_informacyjny_studia_stacjonarne_II_stopnia.md",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 40"
+      ],
+      "ctx_tokens": 8322,
+      "recall@1": 0.0,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 0.5,
+      "missing_sources": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p21",
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p20"
+      ]
+    },
+    {
+      "id": "x26",
+      "question": "Zostałem laureatem Olimpiady Matematycznej, ale maturę zdałem w 2025 roku. W tym roku aplikuję na Informatykę. Czy dostanę maksymalną liczbę punktów?",
+      "tags": [
+        "complex",
+        "olimpiady",
+        "edge_case"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "Laureatom i finalistom wybranych konkursów zostanie przyznana w procedurze kwalifikacyjnej liczba punktów P z odpowiednich przedmiotów równa 100 [2].",
+      "citations": [
+        2
+      ],
+      "latency_s": 1.3,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Progi_punktowe_PW_2025_2026.csv, w. 39–57",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 9",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 33",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12"
+      ],
+      "ctx_tokens": 15757,
+      "recall@1": 0.0,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 0.5,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17"
+      ]
+    },
+    {
+      "id": "x27",
+      "question": "Na pierwszym miejscu wybrałam Informatykę, na drugim Telekomunikację. Zakwalifikowano mnie na Telekomunikację. Czy jest szansa, że jeszcze trafię na Informatykę i co mam teraz zrobić?",
+      "tags": [
+        "complex",
+        "procedura",
+        "listy_rezerwowe"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, czy istnieje możliwość przesunięcia kandydata na kierunek wskazany jako pierwszy wybór po zakwalifikowaniu na kierunek z drugiego wyboru, ani nie określono dalszych kroków postępowania w takiej sytuacji.",
+      "citations": [],
+      "latency_s": 2.38,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 13–15"
+      ],
+      "ctx_tokens": 26044,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p34",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p35",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p39"
+      ]
+    },
+    {
+      "id": "x28",
+      "question": "Zdawałem angielski na poziomie dwujęzycznym (część pisemna 72%), mam też rozszerzoną matematykę 85% i fizykę 80%. Czy mogę iść na Computer Science na EiTI i czy mam szansę?",
+      "tags": [
+        "complex",
+        "calc",
+        "progi",
+        "dwujezyczna",
+        "jezyk_angielski"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "Na podstawie dostępnych dokumentów:\n\n*   **Dostępność kierunku:** Na Wydziale Elektroniki i Technik Informacyjnych (EiTI) oferowany jest kierunek Computer Science na studiach stacjonarnych II stopnia [1]. Jest to studia z częściową odpłatnością [1].\n*   **Szansa na przyjęcie:** Dokumenty nie zawierają informacji o progach punktowych dla kierunku Computer Science na studia II stopnia [4]. W zestawieniu progów punktowych za rok 2025/2026 dla Wydziału Elektroniki i Technik Informacyjnych podano próg 146 punktów dla kierunku Computer Science, jednak dotyczy to innych danych niż te zawarte w Twoim pytaniu [5].",
+      "citations": [
+        1,
+        4,
+        5
+      ],
+      "latency_s": 2.06,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.3333333333333333,
+      "retrieved": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 6",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 6–7",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Progi_punktowe_PW_2025_2026.csv, w. 1–17",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 14–15"
+      ],
+      "ctx_tokens": 9263,
+      "recall@1": 0.0,
+      "recall@3": 0.16666666666666666,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 0.5,
+      "missing_sources": [
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md#Zasady przyjęć na studia stacjonarne I stopnia > Studia w języku angielskim",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p18",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md#Zasady przyjęć na studia stacjonarne I stopnia > Składanie dokumentów na studia > Podstawowe informacje"
+      ]
+    },
+    {
+      "id": "x29",
+      "question": "Jestem technikiem geodetą (wyniki z dyplomu 80% i 90%). Z rozszerzeń mam matematykę 60%, geografię 70% i angielski 50%. Mam szansę na Geodezję i Kartografię?",
+      "tags": [
+        "complex",
+        "calc",
+        "progi",
+        "technik"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "Dokumenty nie zawierają informacji, które pozwoliłyby określić, czy masz szansę na przyjęcie na studia, ponieważ nie podano kryteriów punktowych ani sposobu przeliczania wyników z dyplomu technika na punkty rekrutacyjne.",
+      "citations": [],
+      "latency_s": 1.27,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 7",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 7",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 8",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 8–9",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25"
+      ],
+      "ctx_tokens": 12025,
+      "recall@1": 0.0,
+      "recall@3": 0.2,
+      "recall@5": 0.2,
+      "recall@7": 0.2,
+      "complete@7": false,
+      "mrr": 0.3333333333333333,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p19",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p23",
+        "Progi_punktowe_PW_2025_2026.csv#r28"
+      ]
+    },
+    {
+      "id": "x30",
+      "question": "Mam słabe wyniki: rozszerzona matematyka 40%, fizyka 30%, angielski 50%. Czy dostanę się na niestacjonarną (zjazdową) Elektrotechnikę w Warszawie?",
+      "tags": [
+        "complex",
+        "calc",
+        "I_stopien_niestacjonarne",
+        "edge_case"
+      ],
+      "category": "complex",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby określić, czy z Twoimi wynikami otrzymasz punkty wystarczające do przyjęcia na studia. Dokumenty zawierają jedynie współczynniki wagowe dla poszczególnych przedmiotów [1], które służą do obliczania liczby punktów kwalifikacyjnych.",
+      "citations": [
+        1
+      ],
+      "latency_s": 1.8,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 28",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21"
+      ],
+      "ctx_tokens": 17899,
+      "recall@1": 0.2,
+      "recall@3": 0.2,
+      "recall@5": 0.2,
+      "recall@7": 0.2,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Zrzut_informacyjny_studia_niestacjonarne_I_stopnia.md#Zasady przyjęć na studia niestacjonarne I stopnia > Ogólne zasady",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p7",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p4",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p9"
+      ]
+    }
+  ],
+  "summary": {
+    "questions": 30,
+    "errors": 0,
+    "recall@1": 0.105,
+    "recall@3": 0.24,
+    "recall@5": 0.258,
+    "recall@7": 0.306,
+    "complete@7": 0.033,
+    "mrr": 0.537,
+    "ctx_tokens": 13648.0,
+    "refusal_ok": 0.733,
+    "url_ok": null,
+    "citation_hit": 0.7,
+    "citation_precision": 0.652,
+    "latency_s": 2.027
+  },
+  "by_expected": {
+    "answer": {
+      "questions": 30,
+      "errors": 0,
+      "recall@1": 0.105,
+      "recall@3": 0.24,
+      "recall@5": 0.258,
+      "recall@7": 0.306,
+      "complete@7": 0.033,
+      "mrr": 0.537,
+      "ctx_tokens": 13648.0,
+      "refusal_ok": 0.733,
+      "url_ok": null,
+      "citation_hit": 0.7,
+      "citation_precision": 0.652,
+      "latency_s": 2.027
+    }
+  },
+  "by_category": {
+    "complex": {
+      "questions": 30,
+      "errors": 0,
+      "recall@1": 0.105,
+      "recall@3": 0.24,
+      "recall@5": 0.258,
+      "recall@7": 0.306,
+      "complete@7": 0.033,
+      "mrr": 0.537,
+      "ctx_tokens": 13648.0,
+      "refusal_ok": 0.733,
+      "url_ok": null,
+      "citation_hit": 0.7,
+      "citation_precision": 0.652,
+      "latency_s": 2.027
+    }
+  }
+}

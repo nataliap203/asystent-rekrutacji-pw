@@ -1,0 +1,915 @@
+{
+  "config": {
+    "llm_base_url": "https://mg-endpoint-b7165c9e-060f-4d52-9a0c-48e11e2f2a41.europe-west4-748832755343.prediction.vertexai.goog/v1beta1/projects/723795345363/locations/europe-west4/endpoints/mg-endpoint-b7165c9e-060f-4d52-9a0c-48e11e2f2a41",
+    "llm_model": "google/gemma-4-26B-A4B-it",
+    "llm_temperature": 0.1,
+    "llm_reasoning_effort": "",
+    "max_retries": 50,
+    "embed_base_url": "http://localhost:11434/v1",
+    "embed_model": "qwen3-embedding:0.6b",
+    "embed_query_instruction": "Given a question, retrieve passages from the documents that answer it",
+    "data_dir": "data/raw",
+    "qdrant_url": "http://localhost:6333",
+    "collection": "docs_gemini",
+    "top_k": 7,
+    "chunking": {
+      "tokenizer": "Qwen/Qwen3-Embedding-0.6B",
+      "chunk_tokens": 512,
+      "overlap_tokens": 75,
+      "md_whole_file_tokens": 1500,
+      "md_parent_heading_level": 3,
+      "csv_parent_tokens": 512
+    },
+    "golden": "eval/golden_ambiguous.jsonl",
+    "generate": true
+  },
+  "rows": [
+    {
+      "id": "a1",
+      "question": "Kiedy są zapisy na Informatykę?",
+      "tags": [
+        "ambiguous",
+        "brak_stopnia",
+        "brak_formy",
+        "conditional_answer"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji na temat terminu zapisów na Informatykę.",
+      "citations": [],
+      "latency_s": 1.58,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 24",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 28",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 8–9"
+      ],
+      "ctx_tokens": 19237,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p15",
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p17",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf#p4"
+      ]
+    },
+    {
+      "id": "a2",
+      "question": "Mam 80% z matematyki, 70% z fizyki i 60% z angielskiego. Ile punktów dostanę na Mechatronikę?",
+      "tags": [
+        "ambiguous",
+        "brak_poziomu_matury",
+        "calc",
+        "clarify"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, które pozwoliłyby obliczyć dokładną liczbę punktów na podstawie podanych wyników procentowych. Dokumenty zawierają jedynie współczynniki wagowe stosowane przy obliczaniu liczby punktów kwalifikacyjnych [1][2][7].",
+      "citations": [
+        1,
+        2,
+        7
+      ],
+      "latency_s": 2.15,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.3333333333333333,
+      "retrieved": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 11–12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20"
+      ],
+      "ctx_tokens": 23212,
+      "recall@1": 0.0,
+      "recall@3": 0.5,
+      "recall@5": 0.5,
+      "recall@7": 0.5,
+      "complete@7": false,
+      "mrr": 0.5,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17"
+      ]
+    },
+    {
+      "id": "a3",
+      "question": "Ile mam punktów na Informatykę z matmy 90 i fizyki 80?",
+      "tags": [
+        "ambiguous",
+        "brak_danych",
+        "brak_poziomu_matury",
+        "calc",
+        "clarify"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby na obliczenie dokładnej liczby punktów, ponieważ nie podano wzoru na sumowanie punktów, a jedynie współczynniki wagowe dla poszczególnych przedmiotów [1][2][3].\n\nWspółczynniki wagowe dla kierunku Informatyka (w zależności od trybu studiów) wynoszą:\n- Informatyka Stosowana (studia niestacjonarne I stopnia): MAT 1,00; FIZ 1,00 [1].\n- Informatyka/Computer Science (studia stacjonarne I stopnia): MAT 1,00; FIZ 1,00 [3].\n- Informatyka (studia niestacjonarne II stopnia): MAT (brak danych w tabeli dla tego konkretnego kierunku w fragmencie); FIZ (brak danych w tabeli dla tego konkretnego kierunku w fragmencie) [6].",
+      "citations": [
+        1,
+        2,
+        3,
+        6
+      ],
+      "latency_s": 3.4,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.25,
+      "retrieved": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Progi_punktowe_PW_2025_2026.csv, w. 39–57",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26"
+      ],
+      "ctx_tokens": 23155,
+      "recall@1": 0.0,
+      "recall@3": 0.5,
+      "recall@5": 0.5,
+      "recall@7": 0.5,
+      "complete@7": false,
+      "mrr": 0.3333333333333333,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17"
+      ]
+    },
+    {
+      "id": "a4",
+      "question": "Jaki był próg na kierunek Sztuczna Inteligencja na PW?",
+      "tags": [
+        "ambiguous",
+        "nieistniejacy_kierunek",
+        "clarify"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji o progu punktowym na kierunek Sztuczna Inteligencja.",
+      "citations": [],
+      "latency_s": 0.8,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Progi_punktowe_PW_2025_2026.csv, w. 39–57",
+        "Progi_punktowe_PW_2025_2026.csv, w. 1–17",
+        "Progi_punktowe_PW_2025_2026.csv, w. 18–38",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 19",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 16–17"
+      ],
+      "ctx_tokens": 9193,
+      "recall@1": 0.0,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 0.3333333333333333,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p8",
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p8"
+      ]
+    },
+    {
+      "id": "a5",
+      "question": "Jakie są zasady rekrutacji na Medycynę na Politechnice?",
+      "tags": [
+        "ambiguous",
+        "nieistniejacy_kierunek",
+        "clarify"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji na temat rekrutacji na kierunek Medycyna.",
+      "citations": [],
+      "latency_s": 0.75,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 9–10",
+        "Zrzut_informacyjny_doktorat.md, Zasady przyjęć na doktorat > Ogólne zasady",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 2",
+        "Zrzut_informacyjny_studia_niestacjonarne_I_stopnia.md",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 14–15",
+        "Zgoda rodziców na podjęcie studiów przez osobę niepełnoletnią. Rekrutacja PW 2026_2027.pdf, s. 1"
+      ],
+      "ctx_tokens": 7663,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p8",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p9"
+      ]
+    },
+    {
+      "id": "a6",
+      "question": "Ile punktów trzeba było mieć na Inżynierię Biomedyczną?",
+      "tags": [
+        "ambiguous",
+        "wiele_wydzialow",
+        "conditional_answer"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji o wymaganej liczbie punktów na kierunku Inżynieria Biomedyczna.",
+      "citations": [],
+      "latency_s": 0.99,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 9",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 9–10",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 8–9"
+      ],
+      "ctx_tokens": 14692,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Progi_punktowe_PW_2025_2026.csv#r19",
+        "Progi_punktowe_PW_2025_2026.csv#r55"
+      ]
+    },
+    {
+      "id": "a7",
+      "question": "Jaki był próg na Budownictwo?",
+      "tags": [
+        "ambiguous",
+        "wiele_wydzialow",
+        "conditional_answer"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji o progach punktowych na kierunek Budownictwo.",
+      "citations": [],
+      "latency_s": 1.33,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 4–5",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 5",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 3–4",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 13–15"
+      ],
+      "ctx_tokens": 19619,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Progi_punktowe_PW_2025_2026.csv#r32",
+        "Progi_punktowe_PW_2025_2026.csv#r33",
+        "Progi_punktowe_PW_2025_2026.csv#r6",
+        "Progi_punktowe_PW_2025_2026.csv#r34"
+      ]
+    },
+    {
+      "id": "a8",
+      "question": "Ile jest miejsc na Technologii Chemicznej?",
+      "tags": [
+        "ambiguous",
+        "brak_stopnia",
+        "brak_formy",
+        "wiele_wydzialow",
+        "clarify"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "Na kierunku Technologia Chemiczna limit miejsc wynosi 90 [6].",
+      "citations": [
+        6
+      ],
+      "latency_s": 1.8,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 13–15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20"
+      ],
+      "ctx_tokens": 25198,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.16666666666666666,
+      "complete@7": false,
+      "mrr": 0.16666666666666666,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p13",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p14",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p15",
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p29",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p6"
+      ]
+    },
+    {
+      "id": "a9",
+      "question": "Jakie dokumenty muszę złożyć?",
+      "tags": [
+        "ambiguous",
+        "brak_stopnia",
+        "clarify"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "Wymagane dokumenty zależą od rodzaju studiów oraz posiadanego świadectwa:\n\n**Studia stacjonarne I stopnia oraz jednolite studia magisterskie:**\n*   **Kandydaci z polskim świadectwem:** oryginał świadectwa dojrzałości (do wglądu), dokument tożsamości (do wglądu), oryginał dyplomu technika (jeśli dotyczy) oraz oryginał dyplomu/zaświadczenia laureata/finalisty olimpiady lub konkursu (jeśli dotyczy) [1][3][6]. Jeśli ubiegasz się o studia w języku angielskim, musisz również przedstawić oryginał dokumentu potwierdzającego znajomość tego języka [1][6].\n*   **Kandydaci z zagranicznym świadectwem (inne niż IB/EB):** oryginał świadectwa ukończenia szkoły średniej (do wglądu), tłumaczenie świadectwa na język polski dokonane przez tłumacza przysięgłego (jeśli wydano je w języku innym niż angielski), dokument tożsamości (do wglądu), apostille lub legalizacja świadectwa, dokument poświadczający uprawnienie do podjęcia studiów w kraju wydania świadectwa oraz (jeśli dotyczy) decyzja kuratora oświaty lub informacja NAWA [1][3][6].\n*   **Kandydaci z dyplomem IB/EB:** oryginał dyplomu lub zaświadczenie o zdaniu egzaminu wraz z wynikami oraz dokument tożsamości (do wglądu) [1][6].\n\n**Studia stacjonarne II stopnia:**\n*   **Ogólne:** życiorys (CV), dyplom studiów pierwszego stopnia wraz z suplementem lub zaświadczenie o ukończeniu studiów, dokument tożsamości (do wglądu) oraz ewentualne dodatkowe dokumenty wymagane przez Wydziałową Komisję Rekrutacyjną [2].\n*   **Kandydaci z dyplomem spoza polskiego systemu:** dodatkowo dokument legalizacyjny lub Apostille (do wglądu) oraz tłumaczenie dyplomu na język polski (jeśli dyplom nie jest w języku angielskim) [2][4].\n*   **Studia w języku angielskim:** jeśli nie posiadasz dyplomu ukończonego w języku angielskim, musisz dołączyć certyfikat językowy potwierdzający poziom co najmniej B2 [2][4].\n\n**Studia niestacjonarne I stopnia:**\n*   **Kandydaci z polskim świadectwem:** oryginał świadectwa dojrzałości (do wglądu) wraz z kserokopią, dokument tożsamości (do wglądu), oryginał dyplomu technika (jeśli dotyczy) wraz z kserokopią oraz oryginał dyplomu/zaświadczenia laureata/finalisty olimpiady lub konkursu (jeśli dotyczy) wraz z kserokopią [3].\n*   **Kandydaci z zagranicznym świadectwem (inne niż IB/EB):** oryginał świadectwa ukończenia szkoły średniej (do wglądu) wraz z kserokopią, tłumaczenie świadectwa na język polski (jeśli nie jest w języku angielskim) wraz z kserokopią, dokument tożsamości (do wglądu), apostille lub legalizacja świadectwa wraz z kserokopią, dokument poświadczający uprawnienie do podjęcia studiów w kraju wydania świadectwa wraz z kserokopią oraz (jeśli dotyczy) decyzja kuratora oświaty lub informacja NAWA wraz z kserokopią [3].\n\n**Studia podyplomowe:**\n*   Należy złożyć podpisany „Wniosek o przyjęcie na studia podyplomowe” wraz z pozostałymi wymaganymi dokumentami koniecznymi do rejestracji w sekretariacie wybranych studiów podyplomowych [7].\n\n**Dodatkowe informacje:**\n*   Wszyscy przyjęci kandydaci muszą dostarczyć zaświadczenie lekarskie o braku przeciwwskazań do podjęcia studiów, wystawione przez upoważnionego lekarza medycyny pracy [1].\n*   Kandydaci kończący studia na innej uczelni lub kontynuujący studia na PW po przerwie muszą załączyć cyfrowe zdjęcie do legitymacji [2][5].",
+      "citations": [
+        1,
+        3,
+        6,
+        2,
+        4,
+        7,
+        5
+      ],
+      "latency_s": 9.58,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.2857142857142857,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 37–38",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 19",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 12–13",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 11",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Składanie dokumentów na studia",
+        "Zrzut_informacyjny_studia_podyplomowe.md"
+      ],
+      "ctx_tokens": 9805,
+      "recall@1": 0.0,
+      "recall@3": 0.5,
+      "recall@5": 0.5,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 0.5,
+      "missing_sources": []
+    },
+    {
+      "id": "a10",
+      "question": "Czy studia na PW są płatne?",
+      "tags": [
+        "ambiguous",
+        "brak_formy",
+        "conditional_answer"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "Studia stacjonarne pierwszego stopnia dla obywateli polskich są bezpłatne [1]. Mogą jednak zostać pobrane opłaty w przypadku powtarzania zajęć z powodu ich niezaliczenia w wymaganych terminach lub gdy zajęcia są prowadzone w języku angielskim na określonych kierunkach [1][4].\n\nStudia niestacjonarne są płatne [2][5]. Wysokość opłat dla poszczególnych kierunków i rodzajów studiów jest ustalana decyzją Rektora PW [4].",
+      "citations": [
+        1,
+        4,
+        2,
+        5
+      ],
+      "latency_s": 1.58,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": 0,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 2",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 2",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 19",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 15–16",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 2",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 34",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 23"
+      ],
+      "ctx_tokens": 8392,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p38",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p20"
+      ]
+    },
+    {
+      "id": "a11",
+      "question": "Ile trwają studia na Transporcie?",
+      "tags": [
+        "ambiguous",
+        "brak_stopnia",
+        "brak_formy",
+        "conditional_answer"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "Czas trwania studiów na kierunku Transport zależy od rodzaju studiów:\n\n*   **Studia stacjonarne I stopnia:** 7 semestrów [1].\n*   **Studia stacjonarne II stopnia:** 3 semestry [2][4].\n*   **Studia niestacjonarne I stopnia:** 8 semestrów [5].\n*   **Studia niestacjonarne II stopnia:** 4 semestry [7].",
+      "citations": [
+        1,
+        2,
+        4,
+        5,
+        7
+      ],
+      "latency_s": 1.64,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.8,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 13",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 14–15",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 4",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 15",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 5–6",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 6"
+      ],
+      "ctx_tokens": 11394,
+      "recall@1": 0.25,
+      "recall@3": 0.5,
+      "recall@5": 0.75,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "a12",
+      "question": "Mam 85% z rozszerzonej matmy, 75% z informatyki i 90% z angielskiego. Czy dostanę się na Informatykę Stosowaną?",
+      "tags": [
+        "ambiguous",
+        "brak_poziomu_matury",
+        "calc",
+        "progi",
+        "conditional_answer"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby jednoznacznie stwierdzić, czy zostanie Pan/Pani przyjęty/a na Informatykę Stosowaną, ponieważ proces kwalifikacji zależy od liczby punktów uzyskanych przez wszystkich kandydatów oraz od konkretnych współczynników wagowych dla danego trybu studiów [1][4][6].\n\nDla kierunku Informatyka Stosowana współczynniki wagowe dla wymienionych przedmiotów prezentują się następująco:\n\n*   **Studia stacjonarne I stopnia:** matematyka (MAT) – 1,00; informatyka (INF) – 1,00; język obcy (JO) – 0,25 [1].\n*   **Studia niestacjonarne I stopnia:** matematyka (MAT) – 1,00; informatyka (INF) – 1,00; język obcy (JO) – 0,25 [6].",
+      "citations": [
+        1,
+        4,
+        6
+      ],
+      "latency_s": 3.67,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.3333333333333333,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 8–9",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 4"
+      ],
+      "ctx_tokens": 21941,
+      "recall@1": 0.3333333333333333,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Progi_punktowe_PW_2025_2026.csv#r26"
+      ]
+    },
+    {
+      "id": "a13",
+      "question": "Kiedy jest rekrutacja na Mechanikę i Budowę Maszyn?",
+      "tags": [
+        "ambiguous",
+        "brak_stopnia",
+        "brak_formy",
+        "wiele_wydzialow",
+        "clarify"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji o terminach rekrutacji na kierunek Mechanika i Budowa Maszyn.",
+      "citations": [],
+      "latency_s": 1.16,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 5",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 12–13",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 11–12",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 5–6"
+      ],
+      "ctx_tokens": 15556,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p15",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p7",
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p17",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf#p8"
+      ]
+    },
+    {
+      "id": "a14",
+      "question": "Czy mogę zacząć studia w lutym?",
+      "tags": [
+        "ambiguous",
+        "brak_stopnia",
+        "brak_formy",
+        "conditional_answer"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "Tak, istnieje możliwość rozpoczęcia kształcenia od semestru letniego (luty 2027 r.) [2].\n\nTerminy rejestracji na studia rozpoczynające się w lutym 2027 r. prezentują się następująco:\n*   **Studia stacjonarne II stopnia** (zarówno w Warszawie, jak i w PW Filia w Płocku): od 11 stycznia 2027 r. do 8 lutego 2027 r. [1].\n*   **Studia niestacjonarne II stopnia** (zarówno w Warszawie, jak i w PW Filia w Płocku): od 11 stycznia 2027 r. do 8 lutego 2027 r. (dla studiów na odległość do 1 lutego 2027 r.) [4].\n*   **Studia niestacjonarne I stopnia** (zarówno w Warszawie, jak i w PW Filia w Płocku): od 11 stycznia 2027 r. [5].",
+      "citations": [
+        2,
+        1,
+        4,
+        5
+      ],
+      "latency_s": 2.43,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.25,
+      "retrieved": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 17–18",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 2",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 2",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 8–9",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 21–22",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 40"
+      ],
+      "ctx_tokens": 7801,
+      "recall@1": 0.2,
+      "recall@3": 0.2,
+      "recall@5": 0.2,
+      "recall@7": 0.4,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p7",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p3",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p4"
+      ]
+    },
+    {
+      "id": "a15",
+      "question": "Ile punktów trzeba mieć na Robotykę?",
+      "tags": [
+        "ambiguous",
+        "nieistniejacy_kierunek",
+        "wiele_wydzialow",
+        "clarify"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji o wymaganej liczbie punktów na kierunek Robotyka i Automatyka dla rekrutacji na studia stacjonarne I stopnia. Dokumenty zawierają jedynie progi punktowe za rok akademicki 2025/2026, w których dla kierunku Robotyka i automatyka (Wydział Mechaniczny Energetyki i Lotnictwa) widnieje wartość 181 [5].",
+      "citations": [
+        5
+      ],
+      "latency_s": 2.3,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Progi_punktowe_PW_2025_2026.csv, w. 39–57",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 12"
+      ],
+      "ctx_tokens": 21761,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.6,
+      "recall@7": 0.6,
+      "complete@7": false,
+      "mrr": 0.2,
+      "missing_sources": [
+        "Progi_punktowe_PW_2025_2026.csv#r14",
+        "Progi_punktowe_PW_2025_2026.csv#r22"
+      ]
+    },
+    {
+      "id": "a16",
+      "question": "Jak dostać się na Data Science?",
+      "tags": [
+        "ambiguous",
+        "brak_stopnia",
+        "nieistniejacy_kierunek",
+        "clarify"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "Możliwość dostania się na kierunek Data Science zależy od poziomu studiów:\n\n**Studia II stopnia (stacjonarne, język angielski):**\n*   **Sposób kwalifikacji:** analiza dokumentów oraz egzamin [1].\n*   **Procedura kwalifikacyjna:** zróżnicowana [1].\n*   **Preferencje:** istnieje możliwość uzyskania preferencji przy minimalnym wyniku studenckim „db” (dobry), co obejmuje 80% miejsc preferencyjnych [1].\n\n**Studia I stopnia (stacjonarne, język polski):**\n*   **Współczynniki przedmiotów maturalnych:** przy obliczaniu punktów kwalifikacyjnych stosuje się następujące wagi: matematyka (1,50), fizyka (0,50), chemia (0,50), informatyka (0,50), biologia (0,50), geografia (0,50), język obcy (0,25) [7].",
+      "citations": [
+        1,
+        7
+      ],
+      "latency_s": 2.61,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Zrzut_informacyjny_doktorat.md, Zasady przyjęć na doktorat > Wyszukiwarka promotorów",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 6",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 4",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21"
+      ],
+      "ctx_tokens": 10134,
+      "recall@1": 0.2,
+      "recall@3": 0.4,
+      "recall@5": 0.4,
+      "recall@7": 0.4,
+      "complete@7": false,
+      "mrr": 1.0,
+      "missing_sources": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p29",
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p9"
+      ]
+    },
+    {
+      "id": "a17",
+      "question": "Jaki był próg na Informatykę na Wydziale Elektrycznym?",
+      "tags": [
+        "ambiguous",
+        "nieistniejacy_kierunek",
+        "conditional_answer"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji o progach punktowych na kierunek Informatyka na Wydziale Elektrycznym.",
+      "citations": [],
+      "latency_s": 1.6,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 6",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 26–28",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 6–7",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 15–16"
+      ],
+      "ctx_tokens": 22343,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Progi_punktowe_PW_2025_2026.csv#r26",
+        "Progi_punktowe_PW_2025_2026.csv#r18"
+      ]
+    },
+    {
+      "id": "a18",
+      "question": "Mam 4 z matmy i 5 z fizyki. Ile mam punktów na Fizykę Techniczną?",
+      "tags": [
+        "ambiguous",
+        "brak_danych",
+        "calc",
+        "clarify"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji, która pozwoliłaby obliczyć Twoją konkretną liczbę punktów, ponieważ nie podano, czy Twoje wyniki z matematyki i fizyki są wynikami w skali punktowej, czy ocenami, ani na jakim poziomie (podstawowym czy rozszerzonym) zostały zdane [4].\n\nZgodnie z ogólnymi zasadami:\n- Punkty P z każdego przedmiotu ustala się w skali od 0 do 100 [4].\n- Jeśli wynik dotyczy przedmiotu zdawanego na poziomie podstawowym, jest on mnożony przez 0,50 [4].\n- Dla kierunku Fizyka Techniczna współczynnik wagowy dla matematyki (MAT) wynosi 1,00, a dla fizyki (FIZ) wynosi 1,00 [2].",
+      "citations": [
+        4,
+        2
+      ],
+      "latency_s": 3.3,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 9",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26"
+      ],
+      "ctx_tokens": 23469,
+      "recall@1": 0.0,
+      "recall@3": 0.3333333333333333,
+      "recall@5": 0.3333333333333333,
+      "recall@7": 0.3333333333333333,
+      "complete@7": false,
+      "mrr": 0.5,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p18"
+      ]
+    },
+    {
+      "id": "a19",
+      "question": "Czy z dyplomem technika mogę się dostać na Informatykę?",
+      "tags": [
+        "ambiguous",
+        "brak_danych",
+        "technik",
+        "conditional_answer"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "W procesie obliczania punktów kwalifikacyjnych na studia stacjonarne I stopnia mogą być uwzględnione punkty z dyplomu technika na kierunku Informatyka w następujących przypadkach:\n\n*   **Informatyka** (Wydział Elektroniki i Technik Informacyjnych): dyplom technika informatyka [1].\n*   **Informatyka i Systemy Informacyjne** (Wydział Matematyki i Nauk Informacyjnych): dyplom technika informatyka [1].\n*   **Informatyka Stosowana** (Wydział Elektryczny): dyplom technika informatyka [1].\n\nW przypadku studiów niestacjonarnych I stopnia, punkty z dyplomu technika mogą być uwzględnione na kierunku:\n\n*   **Informatyka Stosowana**: dyplom technika informatyka [6].\n\nW dokumentach nie ma informacji o uwzględnianiu dyplomów technika w procesie rekrutacji na studia drugiego stopnia [2].",
+      "citations": [
+        1,
+        6,
+        2
+      ],
+      "latency_s": 3.06,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.3333333333333333,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 8–9",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 4",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 13–15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 14–15"
+      ],
+      "ctx_tokens": 21122,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "a20",
+      "question": "Do kiedy muszę zapłacić opłatę rekrutacyjną?",
+      "tags": [
+        "ambiguous",
+        "brak_stopnia",
+        "brak_formy",
+        "clarify"
+      ],
+      "category": "ambiguous",
+      "expected": "answer",
+      "answer": "Termin wniesienia opłaty zależy od rodzaju studiów i kierunku:\n\n*   **Studia niestacjonarne I stopnia (Warszawa):** do 31 sierpnia [2].\n*   **Studia niestacjonarne I stopnia (PW Filia w Płocku):** do 14 września [2].\n*   **Studia niestacjonarne I stopnia (rozpoczynające się od lutego 2027 r.):** do 27 stycznia 2027 r. [2].\n*   **Studia stacjonarne II stopnia na kierunku Urban Planning (język angielski):** w pierwszym terminie do 25 maja, w drugim terminie do 31 sierpnia [4].\n*   **Studia pierwszego stopnia na kierunku Architecture (stacjonarne):** do 25 maja [6].\n\nW przypadku wszystkich studiów wpłata winna być dokonana do ostatniego dnia trwania zapisów na dane studia [1][3][5]. Zbyt późne dokonanie wpłaty uniemożliwi wprowadzenie danych do systemu kwalifikacyjnego i nieodwołalnie wykluczy udział w procedurze [1][3][5].",
+      "citations": [
+        2,
+        4,
+        6,
+        1,
+        3,
+        5
+      ],
+      "latency_s": 3.13,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.16666666666666666,
+      "retrieved": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 20–21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 21–22",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 32",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 31",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 16–17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 40",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25"
+      ],
+      "ctx_tokens": 11462,
+      "recall@1": 0.0,
+      "recall@3": 0.25,
+      "recall@5": 0.25,
+      "recall@7": 0.25,
+      "complete@7": false,
+      "mrr": 0.3333333333333333,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p15",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p7",
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p17"
+      ]
+    }
+  ],
+  "summary": {
+    "questions": 20,
+    "errors": 0,
+    "recall@1": 0.099,
+    "recall@3": 0.242,
+    "recall@5": 0.285,
+    "recall@7": 0.341,
+    "complete@7": 0.15,
+    "mrr": 0.393,
+    "ctx_tokens": 16357.45,
+    "refusal_ok": 0.65,
+    "url_ok": null,
+    "citation_hit": 0.6,
+    "citation_precision": 0.442,
+    "latency_s": 2.443
+  },
+  "by_expected": {
+    "answer": {
+      "questions": 20,
+      "errors": 0,
+      "recall@1": 0.099,
+      "recall@3": 0.242,
+      "recall@5": 0.285,
+      "recall@7": 0.341,
+      "complete@7": 0.15,
+      "mrr": 0.393,
+      "ctx_tokens": 16357.45,
+      "refusal_ok": 0.65,
+      "url_ok": null,
+      "citation_hit": 0.6,
+      "citation_precision": 0.442,
+      "latency_s": 2.443
+    }
+  },
+  "by_category": {
+    "ambiguous": {
+      "questions": 20,
+      "errors": 0,
+      "recall@1": 0.099,
+      "recall@3": 0.242,
+      "recall@5": 0.285,
+      "recall@7": 0.341,
+      "complete@7": 0.15,
+      "mrr": 0.393,
+      "ctx_tokens": 16357.45,
+      "refusal_ok": 0.65,
+      "url_ok": null,
+      "citation_hit": 0.6,
+      "citation_precision": 0.442,
+      "latency_s": 2.443
+    }
+  }
+}

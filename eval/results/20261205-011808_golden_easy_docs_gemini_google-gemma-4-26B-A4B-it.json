@@ -1,0 +1,1217 @@
+{
+  "config": {
+    "llm_base_url": "https://mg-endpoint-b7165c9e-060f-4d52-9a0c-48e11e2f2a41.europe-west4-748832755343.prediction.vertexai.goog/v1beta1/projects/723795345363/locations/europe-west4/endpoints/mg-endpoint-b7165c9e-060f-4d52-9a0c-48e11e2f2a41",
+    "llm_model": "google/gemma-4-26B-A4B-it",
+    "llm_temperature": 0.1,
+    "llm_reasoning_effort": "",
+    "max_retries": 50,
+    "embed_base_url": "http://localhost:11434/v1",
+    "embed_model": "qwen3-embedding:0.6b",
+    "embed_query_instruction": "Given a question, retrieve passages from the documents that answer it",
+    "data_dir": "data/raw",
+    "qdrant_url": "http://localhost:6333",
+    "collection": "docs_gemini",
+    "top_k": 7,
+    "chunking": {
+      "tokenizer": "Qwen/Qwen3-Embedding-0.6B",
+      "chunk_tokens": 512,
+      "overlap_tokens": 75,
+      "md_whole_file_tokens": 1500,
+      "md_parent_heading_level": 3,
+      "csv_parent_tokens": 512
+    },
+    "golden": "eval/golden_easy.jsonl",
+    "generate": true
+  },
+  "rows": [
+    {
+      "id": "s1",
+      "question": "Ile maksymalnie punktów kwalifikacyjnych PK można uzyskać w rekrutacji na studia I stopnia na PW?",
+      "tags": [
+        "easy",
+        "I_stopien",
+        "punkty"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji o maksymalnej liczbie punktów kwalifikacyjnych PK, jakie można uzyskać w rekrutacji na studia I stopnia na PW.",
+      "citations": [],
+      "latency_s": 0.81,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 34",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 16",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 2",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 1",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 8",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 3–4",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 1"
+      ],
+      "ctx_tokens": 6204,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p17"
+      ]
+    },
+    {
+      "id": "s2",
+      "question": "Jak liczy się wynik z przedmiotu zdawanego na maturze na poziomie podstawowym, a nie rozszerzonym?",
+      "tags": [
+        "easy",
+        "I_stopien",
+        "punkty"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Jeżeli wynik lub ocena dotyczą przedmiotu zdawanego na poziomie podstawowym, a nie rozszerzonym, to do obliczenia punktów kwalifikacyjnych wynik ten jest mnożony przez 0,50 [1][3].",
+      "citations": [
+        1,
+        3
+      ],
+      "latency_s": 1.07,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 9",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 18",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 17–18",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 29",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 10–11",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 39",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12"
+      ],
+      "ctx_tokens": 10107,
+      "recall@1": 0.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 0.3333333333333333,
+      "missing_sources": []
+    },
+    {
+      "id": "s3",
+      "question": "Jakim wzorem oblicza się punkty kwalifikacyjne PK na studia I stopnia?",
+      "tags": [
+        "easy",
+        "I_stopien",
+        "punkty"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Wzór na punkty kwalifikacyjne PK zależy od rodzaju studiów oraz kierunku:\n\n*   **Studia stacjonarne I stopnia (poza Wydziałem Architektury):**\n    $$\\mathbf {P K} = \\mathbf {P _ {m a t}} \\times \\mathbf {W _ {m a t}} + \\mathbf {P _ {w y b}} \\times \\mathbf {W} + \\mathbf {P _ {j o}} \\times \\mathbf {W _ {j o}}$$\n    gdzie: $P_{mat}$ – punkty z matematyki, $P_{wyb}$ – punkty z przedmiotu do wyboru lub z dyplomu technika, $P_{jo}$ – punkty z języka obcego, a $W_{mat}$, $W$, $W_{jo}$ to ich odpowiednie współczynniki wagowe [2].\n\n*   **Studia niestacjonarne I stopnia:**\n    $$\\mathbf {P K} = \\mathbf {P _ {m a t}} \\times \\mathbf {W _ {m a t}} + \\mathbf {P _ {w y b}} \\times \\mathbf {W} + \\mathbf {P _ {j o}} \\times \\mathbf {W _ {j o}}$$\n    gdzie: $P_{mat}$ – punkty z matematyki, $P_{wyb}$ – punkty z przedmiotu do wyboru lub z dyplomu technika, $P_{jo}$ – punkty z języka obcego, a $W_{mat}$, $W$, $W_{jo}$ to ich odpowiednie współczynniki wagowe [3].\n\n*   **Jednolite studia magisterskie na kierunku Architektura (prowadzone w języku polskim):**\n    $$\\mathrm{PK} = \\mathrm{P} _ {\\mathrm{sp}} + \\mathrm{P} _ {\\mathrm{mat}} \\times 0, 7 5 + \\mathrm{P} _ {\\mathrm{jo}} \\times 0, 2 5 + \\mathrm{P} _ {\\mathrm{wyb1}} \\times 0, 5 0 + \\mathrm{P} _ {\\mathrm{wyb2}} \\times 0, 5 0$$\n    gdzie: $P_{sp}$ – punkty ze sprawdzianu uzdolnień i predyspozycji, $P_{mat}$ – punkty z matematyki, $P_{jo}$ – punkty z języka obcego, $P_{wyb1}$ – punkty z przedmiotu do wyboru z grupy pierwszej (lub dyplomu technika budownictwa po pomnożeniu przez 0,75), a $P_{wyb2}$ – punkty z przedmiotu do wyboru z grupy drugiej [7].",
+      "citations": [
+        2,
+        3,
+        7
+      ],
+      "latency_s": 5.84,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.3333333333333333,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 34",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 17–18",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 9",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 8",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 16",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 29"
+      ],
+      "ctx_tokens": 9727,
+      "recall@1": 0.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 0.5,
+      "missing_sources": []
+    },
+    {
+      "id": "s4",
+      "question": "Jak przeliczane są oceny z matury międzynarodowej IB na punkty P?",
+      "tags": [
+        "easy",
+        "I_stopien",
+        "punkty"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Osoby, które zdały „maturę międzynarodową” IB i uzyskają świadectwo wystawione przez Biuro IB w Genewie, otrzymują punkty przeliczane według następującego wzoru (liczba zaokrąglona do wartości całkowitych):\n\n*   P = (100/7) x ocena z przedmiotu zdawanego na poziomie wyższym,\n*   P = (60/7) x ocena z przedmiotu zdawanego na poziomie standardowym,\n*   P<sub>jo</sub> = 100 za język obcy [1][2].",
+      "citations": [
+        1,
+        2
+      ],
+      "latency_s": 1.68,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 18",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 10–11",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 19–20",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 9",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 29",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 17–18",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 11"
+      ],
+      "ctx_tokens": 8235,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "s5",
+      "question": "Jak oblicza się punkty z dyplomu potwierdzającego kwalifikacje zawodowe na poziomie technika?",
+      "tags": [
+        "easy",
+        "I_stopien",
+        "technik"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Punkty przeliczeniowe $P_{wyb}$ z dyplomu potwierdzającego kwalifikacje zawodowe na poziomie technika ustala się w skali od 0 do 100 [1]. Oblicza się je według następującej zasady:\n\n$P$ = wartość liczbowa średniej arytmetycznej ze wszystkich wyników procentowych z egzaminów podanych na dyplomim, po zaokrągleniu w górę do liczby całkowitej [1].\n\nJeżeli na dyplomie podany jest tylko jeden wynik, jest on brany pod uwagę jako ostateczna wartość punktowa [1]. Uzyskane punkty $P$ należy następnie pomnożyć przez odpowiedni współczynnik wagowy $W$ [1][6].",
+      "citations": [
+        1,
+        6
+      ],
+      "latency_s": 2.59,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": 0,
+      "retrieved": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 11",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 13–15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 19–20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 33",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 9",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 17–18"
+      ],
+      "ctx_tokens": 16768,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 0.25,
+      "missing_sources": []
+    },
+    {
+      "id": "s6",
+      "question": "Jakie są współczynniki wagowe dla matematyki i języka obcego na kierunku Matematyka?",
+      "tags": [
+        "easy",
+        "I_stopien",
+        "wagi"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Dla kierunku Matematyka współczynniki wagowe wynoszą:\n- matematyka: 1,50 [1],\n- język obcy: 0,25 [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 1.17,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 9",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 29",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 10–11",
+        "Progi_punktowe_PW_2025_2026.csv, w. 39–57"
+      ],
+      "ctx_tokens": 12804,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "s7",
+      "question": "Jaki współczynnik wagowy ma dyplom technika informatyka przy rekrutacji na Informatykę Stosowaną?",
+      "tags": [
+        "easy",
+        "I_stopien",
+        "technik"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Współczynnik wagowy dla dyplomu technika informatyka przy rekrutacji na Informatykę Stosowaną zależy od trybu studiów:\n\n*   **Studia stacjonarne I stopnia:** 0,75 [2].\n*   **Studia niestacjonarne I stopnia:** 0,75 [4].",
+      "citations": [
+        2,
+        4
+      ],
+      "latency_s": 2.43,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 22–26",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 13–15",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 21",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 8–9",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 12"
+      ],
+      "ctx_tokens": 25335,
+      "recall@1": 0.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 0.5,
+      "missing_sources": []
+    },
+    {
+      "id": "s8",
+      "question": "W jakim terminie trwają zapisy na studia stacjonarne I stopnia na kierunki prowadzone w Warszawie (poza Wydziałem Architektury)?",
+      "tags": [
+        "easy",
+        "I_stopien_stacjonarne",
+        "terminy"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Zapisy (rejestracja internetowa) na studia stacjonarne I stopnia na pozostałe kierunki prowadzone w Warszawie (poza Wydziałem Architektury) trwają od 1 czerwca do 13 lipca [2][4].",
+      "citations": [
+        2,
+        4
+      ],
+      "latency_s": 0.92,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 2",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 39",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 1",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 15",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 3",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 30–31",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 1"
+      ],
+      "ctx_tokens": 6795,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 0.25,
+      "missing_sources": []
+    },
+    {
+      "id": "s9",
+      "question": "Do kiedy można zapisać się na studia stacjonarne I stopnia w PW Filia w Płocku?",
+      "tags": [
+        "easy",
+        "I_stopien_stacjonarne",
+        "terminy",
+        "plock"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Zapisy internetowe na studia stacjonarne pierwszego stopnia w PW Filia w Płocku trwają od 1 czerwca do 20 lipca [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 0.9,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": 0,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 40",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 16–17",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Ogólne zasady",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 2",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 18",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 34",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 30–31"
+      ],
+      "ctx_tokens": 8551,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p15"
+      ]
+    },
+    {
+      "id": "s10",
+      "question": "Kiedy zostaną ogłoszone wyniki kwalifikacji na studia stacjonarne I stopnia w Warszawie i kiedy trzeba złożyć oryginały dokumentów?",
+      "tags": [
+        "easy",
+        "I_stopien_stacjonarne",
+        "terminy"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Wyniki kwalifikacji na studia stacjonarne I stopnia prowadzone w Warszawie zostaną opublikowane 17 lipca 2026 r. około godziny 12:00 [1]. Przedstawienie oryginałów dokumentów przez zakwalifikowanych kandydatów musi nastąpić w terminie od 20 do 23 lipca [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 1.25,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 39",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 16–17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 35",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 30–31",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Ogólne zasady",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Składanie dokumentów na studia",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 21–22"
+      ],
+      "ctx_tokens": 9719,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "s11",
+      "question": "Ile kierunków można wskazać w rekrutacji na studia stacjonarne I stopnia w ramach jednej opłaty rekrutacyjnej?",
+      "tags": [
+        "easy",
+        "I_stopien_stacjonarne",
+        "procedura"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji na temat liczby kierunków, jakie można wskazać w ramach jednej opłaty rekrutacyjnej na studia stacjonarne I stopnia.",
+      "citations": [],
+      "latency_s": 0.7,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 30–31",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 1",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 31",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 1",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 1",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 39",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia"
+      ],
+      "ctx_tokens": 5007,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p31"
+      ]
+    },
+    {
+      "id": "s12",
+      "question": "Kto może ubiegać się o przyjęcie na studia I stopnia prowadzone w języku angielskim?",
+      "tags": [
+        "easy",
+        "I_stopien_stacjonarne",
+        "jezyk_angielski"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "O przyjęcie na studia stacjonarne I stopnia prowadzone w języku angielskim mogą ubiegać się kandydaci, którzy:\n\n*   posiadają certyfikat znajomości języka angielskiego na poziomie co najmniej B2 (lista uznawanych certyfikatów znajduje się na uczelnianej stronie internetowej) [1][2],\n*   posiadają maturę lub dyplom wydany w szkole anglojęzycznej lub na studiach anglojęzycznych [1][2],\n*   posiadają maturę IB/EB [1][2],\n*   zdawali egzamin maturalny z języka angielskiego na poziomie dwujęzycznym [1][2], lub\n*   uzyskali wynik egzaminu maturalnego w ramach tzw. nowej matury na poziomie rozszerzonym z języka angielskiego wynoszący co najmniej 80% [1][2].",
+      "citations": [
+        1,
+        2
+      ],
+      "latency_s": 2.19,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Studia w języku angielskim",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 16",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 21",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 25–26",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 37–38",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 32",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 34"
+      ],
+      "ctx_tokens": 7874,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "s13",
+      "question": "Jaki minimalny wynik IELTS jest akceptowany jako potwierdzenie znajomości języka angielskiego?",
+      "tags": [
+        "easy",
+        "certyfikaty",
+        "jezyk_angielski"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Minimalny akceptowalny wynik to co najmniej 6 punktów w systemie International English Language Testing System (Academic) IELTS [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 0.67,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Certyfikaty potwierdzające znajomość języka angielskiego 2026_2027.pdf, s. 1",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 19–20",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 10–11",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Studia w języku angielskim",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 16",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 18",
+        "Certyfikaty potwierdzające znajomość języka angielskiego 2026_2027.pdf, s. 2"
+      ],
+      "ctx_tokens": 6851,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "s14",
+      "question": "Jakie dokumenty musi przedstawić zakwalifikowany kandydat z polskim świadectwem dojrzałości na studia stacjonarne I stopnia?",
+      "tags": [
+        "easy",
+        "I_stopien_stacjonarne",
+        "dokumenty"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Zakwalifikowany kandydat posiadający świadectwo wydane w polskim systemie oświaty jest zobowiązany do terminowego przedstawienia następujących dokumentów:\n\n*   oryginał świadectwa dojrzałości (do wglądu) wraz z kserokopią [1][5],\n*   dokument tożsamości (do wglądu) [1][5],\n*   oryginał dyplomu potwierdzającego uzyskanie kwalifikacji zawodowych na poziomie technika (w przypadku spełnienia formalności zgodnych z zasadami przyjęć) wraz z kserokopią [1][5],\n*   oryginał dyplomu/zaświadczenia laureata/finalisty olimpiady lub konkursu (w przypadku spełnienia formalności zgodnych z zasadami przyjęć) wraz z kserokopią [1][5],\n*   oryginał dokumentu świadczącego o odpowiedniej znajomości języka angielskiego (w przypadku zakwalifikowania na studia w języku angielskim z uwzględnieniem deklaracji posiadania takiego dokumentu) [1].",
+      "citations": [
+        1,
+        5
+      ],
+      "latency_s": 2.48,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.5,
+      "retrieved": [
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Składanie dokumentów na studia",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Ogólne zasady",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Kandydaci z zagranicznym świadectwem",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 32",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 19",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 16",
+        "Zrzut_informacyjny_studia_niestacjonarne_I_stopnia.md"
+      ],
+      "ctx_tokens": 7625,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "s15",
+      "question": "Jakie wymagania musi spełniać zdjęcie cyfrowe przesyłane przez IRK?",
+      "tags": [
+        "easy",
+        "I_stopien_stacjonarne",
+        "IRK"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Zdjęcie cyfrowe przeznaczone do Elektronicznej Legitymacji Studenckiej musi spełniać wymagania zdjęcia do dowodu osobistego [1]. Preferowana jest fotografia w formacie JPEG lub PNG o wymiarach minimum 500 x 625 pikseli, która nie przekracza rozmiaru 50 KB [1]. Wszystkie szczegółowe wytyczne znajdują się na koncie rekrutacyjnym kandydata [1]. Brak pliku ze zdjęciem uniemożliwi zakończenie procesu rejestracji [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 1.6,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": 0,
+      "retrieved": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 17–18",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 36",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Składanie dokumentów na studia",
+        "Zrzut_informacyjny_studia_podyplomowe.md",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 32",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 33",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 15"
+      ],
+      "ctx_tokens": 9253,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 0.16666666666666666,
+      "missing_sources": []
+    },
+    {
+      "id": "s16",
+      "question": "Czy opłata rekrutacyjna na studia stacjonarne I stopnia podlega zwrotowi?",
+      "tags": [
+        "easy",
+        "I_stopien_stacjonarne",
+        "oplaty"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Wniesiona opłata nie podlega zwrotowi [6]. Wyjątek stanowi sytuacja, w której aplikuje się na kierunek, który nie został uruchomiony z powodu zbyt małej liczby zgłoszonych kandydatów [6].",
+      "citations": [
+        6
+      ],
+      "latency_s": 0.88,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": 0,
+      "retrieved": [
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 15–16",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 38",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 30–31",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Ogólne zasady",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 17–18",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 1"
+      ],
+      "ctx_tokens": 6332,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p32",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf#p33"
+      ]
+    },
+    {
+      "id": "s17",
+      "question": "Jakie uprawnienia w rekrutacji daje bycie laureatem lub finalistą Olimpiady Informatycznej?",
+      "tags": [
+        "easy",
+        "I_stopien",
+        "olimpiady"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Laureaci i finaliści Olimpiady Informatycznej otrzymują w postępowaniu kwalifikacyjnym maksymalną możliwą do uzyskania liczbę punktów kwalifikacyjnych bez względu na wyniki uzyskane z egzaminu maturalnego [1]. Uprawnienie to dotyczy wszystkich kierunków studiów z wyłączeniem Architektury [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 1.27,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 26–28",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 33",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 16–17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 39",
+        "Zrzut_informacyjny_doktorat.md, Zasady przyjęć na doktorat > Wyszukiwarka promotorów",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 40",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 31"
+      ],
+      "ctx_tokens": 10397,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "s18",
+      "question": "Kiedy trwają zapisy na studia niestacjonarne I stopnia na kierunki prowadzone w Warszawie?",
+      "tags": [
+        "easy",
+        "I_stopien_niestacjonarne",
+        "terminy"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Zapisy na studia niestacjonarne I stopnia prowadzone w Warszawie przebiegają w następujących terminach:\n\n*   **Początek rejestracji, wnoszenia opłat i przekazywania dokumentów:** 3 sierpnia [1].\n*   **Koniec zapisów i wnoszenia opłat rekrutacyjnych:** 31 sierpnia [1].\n*   **Studia rozpoczynające się od lutego 2027 r.:** zapisy, wnoszenie opłat i przekazywanie dokumentów trwają od 11 stycznia 2027 r. [1], a koniec zapisów i wnoszenia opłat rekrutacyjnych przypada na 27 stycznia 2027 r. [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 1.98,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": 0,
+      "retrieved": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 21–22",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 39",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 16–17",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 30–31",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 2",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 1",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 2"
+      ],
+      "ctx_tokens": 8490,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf#p7"
+      ]
+    },
+    {
+      "id": "s19",
+      "question": "Czy na studiach niestacjonarnych I stopnia obowiązuje procedura kwalifikacyjna?",
+      "tags": [
+        "easy",
+        "I_stopien_niestacjonarne",
+        "procedura"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "W rekrutacji na studia niestacjonarne I stopnia zasady dotyczące procedury kwalifikacyjnej są następujące:\n\n*   W rekrutacji na studia niestacjonarne **zjazdowe** na ogół nie stosuje się procedury kwalifikacyjnej (konkursowej) [2]. Przyjmowani są na studia wszyscy zgłaszający się kandydaci, którzy są uprawnieni do podjęcia studiów wyższych i spełniają wymogi formalne [1][2]. Jednakże, gdy liczba kandydatów na danym kierunku przekroczy liczbę dostępnych miejsc, może zostać uruchomiona procedura kwalifikacyjna identyczna jak przy przyjęciach na studia stacjonarne [1][2].\n*   W rekrutacji na studia niestacjonarne na odległość (przez Internet) procedura kwalifikacyjna jest zazwyczaj stosowana [2]. W takim przypadku o zakwalifikowaniu może decydować określona liczba punktów kwalifikacyjnych PK [3].",
+      "citations": [
+        2,
+        1,
+        3
+      ],
+      "latency_s": 2.15,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.3333333333333333,
+      "retrieved": [
+        "Zrzut_informacyjny_studia_niestacjonarne_I_stopnia.md",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 7–8",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 8",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 2",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 16",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 1",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Ogólne zasady"
+      ],
+      "ctx_tokens": 6434,
+      "recall@1": 0.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 0.5,
+      "missing_sources": []
+    },
+    {
+      "id": "s20",
+      "question": "Jaki jest warunek konieczny przyjęcia na studia II stopnia?",
+      "tags": [
+        "easy",
+        "II_stopien",
+        "warunki"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Warunkiem koniecznym przyjęcia na studia drugiego stopnia na określonym kierunku jest:\n- ukończenie studiów pierwszego stopnia lub jednolitych studiów magisterskich [1][2],\n- posiadanie kompetencji umożliwiających podjęcie tych studiów [1][2][4][6].",
+      "citations": [
+        1,
+        2,
+        4,
+        6
+      ],
+      "latency_s": 0.99,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 0.25,
+      "retrieved": [
+        "Zrzut_informacyjny_studia_niestacjonrne_II_stopnia.md",
+        "Zrzut_informacyjny_studia_stacjonarne_II_stopnia.md",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Ogólne zasady",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 8–9",
+        "Zrzut_informacyjny_studia_niestacjonarne_I_stopnia.md",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 17–18",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14"
+      ],
+      "ctx_tokens": 6644,
+      "recall@1": 0.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 0.5,
+      "missing_sources": []
+    },
+    {
+      "id": "s21",
+      "question": "W jakim terminie odbywają się zapisy na studia stacjonarne II stopnia w Warszawie od października 2026 i kiedy zostaną ogłoszone wyniki?",
+      "tags": [
+        "easy",
+        "II_stopien_stacjonarne",
+        "terminy"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Zapisy na studia stacjonarne drugiego stopnia prowadzone w Warszawie rozpoczynają się 3 sierpnia [1]. Koniec zapisów i wnoszenia opłat rekrutacyjnych na te kierunki następuje 7 września [1]. Wyniki kwalifikacji na kierunki prowadzone w Warszawie zostaną ogłoszone do 18 września [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 1.12,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 30–31",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 16–17",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 39",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Składanie dokumentów na studia",
+        "Zrzut_informacyjny_studia_stacjonarne_II_stopnia.md",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 21–22",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia"
+      ],
+      "ctx_tokens": 8572,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "s22",
+      "question": "Jakie dokumenty składa kandydat na studia II stopnia?",
+      "tags": [
+        "easy",
+        "II_stopien",
+        "dokumenty"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Aby zostać przyjętym na studia drugiego stopnia, należy przekazać wymagane dokumenty w wyznaczonym terminie [4][5]. Dokumenty te podlegają analizie pod względem formalnym i merytorycznym [7].",
+      "citations": [
+        4,
+        5,
+        7
+      ],
+      "latency_s": 0.95,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": 0,
+      "retrieved": [
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 32",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Składanie dokumentów na studia",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 19",
+        "Zrzut_informacyjny_studia_stacjonarne_II_stopnia.md",
+        "Zrzut_informacyjny_studia_niestacjonrne_II_stopnia.md",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 9–10",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 17–18"
+      ],
+      "ctx_tokens": 8116,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p21"
+      ]
+    },
+    {
+      "id": "s23",
+      "question": "Jak wygląda procedura kwalifikacyjna na stacjonarne studia II stopnia na kierunku Informatyka na Wydziale Elektroniki i Technik Informacyjnych?",
+      "tags": [
+        "easy",
+        "II_stopien_stacjonarne",
+        "procedura"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Procedura kwalifikacyjna na stacjonarne studia drugiego stopnia na kierunku Informatyka na Wydziale Elektroniki i Technik Informacyjnych jest zróżnicowana [3]. Sposób kwalifikacji kandydatów obejmuje analizę dokumentów oraz rozmowę kwalifikacyjną [3].",
+      "citations": [
+        3
+      ],
+      "latency_s": 1.21,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 13–14",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 30–31",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 16",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 4",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Ogólne zasady",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 1"
+      ],
+      "ctx_tokens": 11131,
+      "recall@1": 0.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 0.3333333333333333,
+      "missing_sources": []
+    },
+    {
+      "id": "s24",
+      "question": "Jak odwołać się od decyzji o nieprzyjęciu na studia II stopnia?",
+      "tags": [
+        "easy",
+        "II_stopien",
+        "odwolania"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Od decyzji odmawiających przyjęcia na studia przysługuje odwołanie do Rektora Politechniki Warszawskiej w terminie 14 dni od daty pobrania decyzji z systemu rekrutacyjnego [1][2]. Przy składaniu odwołania należy podać numer decyzji i wskazać przyczynę złożenia odwołania, przy czym odwołania powinny dotyczyć procedur formalnych, a nie braku kwalifikacji z powodu zbyt małej liczby punktów PK [1][2].",
+      "citations": [
+        1,
+        2
+      ],
+      "latency_s": 1.26,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": 0,
+      "retrieved": [
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 21–22",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 38",
+        "Zrzut_informacyjny_studia_niestacjonrne_II_stopnia.md",
+        "Zrzut_informacyjny_studia_stacjonarne_II_stopnia.md",
+        "Zrzut_informacyjny_studia_niestacjonarne_I_stopnia.md",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 8–9",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 17–18"
+      ],
+      "ctx_tokens": 5966,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia stacjonarne II stopnia 2026_2027.pdf#p27"
+      ]
+    },
+    {
+      "id": "s25",
+      "question": "Ile jest miejsc na niestacjonarnych studiach II stopnia na kierunku Informatyka Stosowana na Wydziale Elektrycznym?",
+      "tags": [
+        "easy",
+        "II_stopien_niestacjonarne",
+        "limity"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji o liczbie miejsc na niestacjonarnych studiach II stopnia na kierunku Informatyka Stosowana na Wydziale Elektrycznym.",
+      "citations": [],
+      "latency_s": 0.77,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 3–4",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 8",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 4",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 6",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 6–7",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 29"
+      ],
+      "ctx_tokens": 7462,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Studia niestacjonarne II stopnia 2026_2027.pdf#p16"
+      ]
+    },
+    {
+      "id": "s26",
+      "question": "Kto może zostać kandydatem do Szkoły Doktorskiej PW?",
+      "tags": [
+        "easy",
+        "doktorat",
+        "warunki"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Kandydatem do Szkoły Doktorskiej może zostać osoba, która:\n\n- posiada tytuł magistra, magistra inżyniera lub równorzędny, uzyskany w Polsce lub innym kraju [1],\n- uzyskała na dyplomie ukończenia studiów ocenę co najmniej dobrą [1],\n- nie jest doktorantem w innej szkole doktorskiej [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 1.18,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Zrzut_informacyjny_doktorat.md, Zasady przyjęć na doktorat > Ogólne zasady",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 19",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 43",
+        "Progi_punktowe_PW_2025_2026.csv, w. 1–17",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 18",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 2",
+        "Zrzut_informacyjny_doktorat.md, Zasady przyjęć na doktorat > Wyszukiwarka promotorów"
+      ],
+      "ctx_tokens": 5413,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "s27",
+      "question": "Jaki minimalny wynik w postępowaniu konkursowym trzeba uzyskać, aby zostać przyjętym do Szkoły Doktorskiej i jak często odbywa się rekrutacja?",
+      "tags": [
+        "easy",
+        "doktorat",
+        "warunki"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Warunkiem przyjęcia do Szkoły Doktorskiej jest uzyskanie co najmniej 60% punktów w postępowaniu konkursowym [1]. Rekrutacja do Szkoły Doktorskiej odbywa się w formie konkursu organizowanego dwukrotnie w ciągu roku akademickiego [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 0.93,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Zrzut_informacyjny_doktorat.md, Zasady przyjęć na doktorat > Ogólne zasady",
+        "Zrzut_informacyjny_doktorat.md, Zasady przyjęć na doktorat > Rekrutacja w ramach projektów",
+        "Zrzut_informacyjny_doktorat.md, Zasady przyjęć na doktorat > Wyszukiwarka promotorów",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 14–15",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Ogólne zasady",
+        "Zrzut_informacyjny_studia_niestacjonarne_I_stopnia.md",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 27"
+      ],
+      "ctx_tokens": 5250,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "s28",
+      "question": "Czego dotyczy moduł Doktorat wdrożeniowy II?",
+      "tags": [
+        "easy",
+        "doktorat"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Moduł „Doktorat wdrożeniowy II – sztuczna inteligencja i technologie kwantowe” dotyczy wspierania przygotowywania rozpraw doktorskich przez doktorantów prowadzących działalność naukową w zakresie wykorzystania sztucznej inteligencji w procesach technologicznych lub społecznych, w tym związanych z cyberbezpieczeństwem, których wyniki mogą mieć zastosowanie w działalności podmiotów zatrudniających doktorantów [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 1.49,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Zrzut_informacyjny_doktorat.md, Zasady przyjęć na doktorat > Doktorat wdrożeniowy",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 4",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 20",
+        "Zrzut_informacyjny_doktorat.md, Zasady przyjęć na doktorat > Wyszukiwarka promotorów",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 8",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 22–25",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 3–4"
+      ],
+      "ctx_tokens": 10476,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "s29",
+      "question": "Dlaczego przy rejestracji na studia podyplomowe w IRK należy zachować hasło?",
+      "tags": [
+        "easy",
+        "podyplomowe",
+        "IRK"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "Podczas rejestracji w IRK należy zachować hasło, ponieważ po przyjęciu na studia podyplomowe będzie ono stanowić hasło do logowania w serwisie USOSWeb [1].",
+      "citations": [
+        1
+      ],
+      "latency_s": 0.94,
+      "refusal_ok": true,
+      "url_ok": null,
+      "citation_hit": true,
+      "citation_precision": 1,
+      "retrieved": [
+        "Zrzut_informacyjny_studia_podyplomowe.md",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 19–20",
+        "Studia stacjonarne II stopnia 2026_2027.pdf, s. 20–21",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 15",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 10",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 32",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 31"
+      ],
+      "ctx_tokens": 8333,
+      "recall@1": 1.0,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@7": 1.0,
+      "complete@7": true,
+      "mrr": 1.0,
+      "missing_sources": []
+    },
+    {
+      "id": "s30",
+      "question": "Jakie są zasady przyjęć na kursy na Politechnice Warszawskiej?",
+      "tags": [
+        "easy",
+        "kursy"
+      ],
+      "category": "easy",
+      "expected": "answer",
+      "answer": "W dokumentach nie ma informacji dotyczących zasad przyjęć na kursy.",
+      "citations": [],
+      "latency_s": 0.61,
+      "refusal_ok": false,
+      "url_ok": null,
+      "citation_hit": false,
+      "citation_precision": null,
+      "retrieved": [
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia > Ogólne zasady",
+        "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf, s. 2",
+        "Zrzut_informacyjny_studia_niestacjonarne_I_stopnia.md",
+        "Studia niestacjonarne II stopnia 2026_2027.pdf, s. 9–10",
+        "Studia niestacjonarne I stopnia 2026_2027.pdf, s. 2",
+        "Zrzut_informacyjny_studia_niestacjonrne_II_stopnia.md",
+        "Zrzut_informacyjny_studia_stacjonarne_I_stopnia.md, Zasady przyjęć na studia stacjonarne I stopnia"
+      ],
+      "ctx_tokens": 5948,
+      "recall@1": 0.0,
+      "recall@3": 0.0,
+      "recall@5": 0.0,
+      "recall@7": 0.0,
+      "complete@7": false,
+      "mrr": 0.0,
+      "missing_sources": [
+        "Zrzut_informacyjny_Kursy.md#Ogólne zasady"
+      ]
+    }
+  ],
+  "summary": {
+    "questions": 30,
+    "errors": 0,
+    "recall@1": 0.4,
+    "recall@3": 0.6,
+    "recall@5": 0.667,
+    "recall@7": 0.7,
+    "complete@7": 0.7,
+    "mrr": 0.511,
+    "ctx_tokens": 8860.633,
+    "refusal_ok": 0.867,
+    "url_ok": null,
+    "citation_hit": 0.633,
+    "citation_precision": 0.535,
+    "latency_s": 1.468
+  },
+  "by_expected": {
+    "answer": {
+      "questions": 30,
+      "errors": 0,
+      "recall@1": 0.4,
+      "recall@3": 0.6,
+      "recall@5": 0.667,
+      "recall@7": 0.7,
+      "complete@7": 0.7,
+      "mrr": 0.511,
+      "ctx_tokens": 8860.633,
+      "refusal_ok": 0.867,
+      "url_ok": null,
+      "citation_hit": 0.633,
+      "citation_precision": 0.535,
+      "latency_s": 1.468
+    }
+  },
+  "by_category": {
+    "easy": {
+      "questions": 30,
+      "errors": 0,
+      "recall@1": 0.4,
+      "recall@3": 0.6,
+      "recall@5": 0.667,
+      "recall@7": 0.7,
+      "complete@7": 0.7,
+      "mrr": 0.511,
+      "ctx_tokens": 8860.633,
+      "refusal_ok": 0.867,
+      "url_ok": null,
+      "citation_hit": 0.633,
+      "citation_precision": 0.535,
+      "latency_s": 1.468
+    }
+  }
+}
