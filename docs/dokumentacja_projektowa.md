@@ -98,7 +98,7 @@ System zostanie oceniony na podstawie rygorystycznego pomiaru **przed/po** (E1 v
   Średnie wyników są raportowane osobno dla każdej wartości `expected` i dla każdej kategorii (pierwszy tag).
 * **Metryki automatyczne (`make eval`, z odpowiedziami: `make eval ARGS=--generate`):**
 	* *Dopasowanie źródeł:* `source_ids` wskazują stronę PDF, wiersz CSV lub sekcję MD, a retrieval zwraca większe fragmenty (rodziców). Źródło jest znalezione, gdy zawiera je któryś z pobranych rodziców. Źródło, którego nie ma w bazie, przerywa pomiar błędem.
-	* *Retrieval:* `recall@k` dla k = 1, 3, 5, 10 i `TOP_K` (część oczekiwanych źródeł w top-k; dla k większego niż `TOP_K` pokazuje, ile mógłby dać większy kontekst lub reranking, bo model tych rodziców nie widzi), `complete@k` (czy w kontekście są wszystkie, k = `TOP_K`), `mrr` (pozycja pierwszego trafnego rodzica), `ctx_tokens` (rozmiar kontekstu).
+	* *Retrieval:* `recall@k` dla k = `TOP_K` oraz tych z 1, 3, 5, 10, które są od niego mniejsze (część oczekiwanych źródeł w top-k), `complete@k` (czy w kontekście są wszystkie, k = `TOP_K`), `mrr` (pozycja pierwszego trafnego rodzica), `ctx_tokens` (rozmiar kontekstu).
 	* *Odpowiedzi:* `refusal_ok`, `url_ok`, `citation_hit` (zacytowano oczekiwane źródło), `citation_precision` (część cytowanych rodziców, która zawiera oczekiwane źródło), `latency_s`.
 	* Wyniki trafiają do `eval/results/` (`.json` i raport `.md`). Metryki nie sprawdzają prawdziwości odpowiedzi. Liczb z E1 nie można wprost porównywać z nowymi: E1 liczył recall na chunkach ze starego potoku.
 ---

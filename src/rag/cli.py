@@ -163,14 +163,7 @@ def cmd_eval(args: argparse.Namespace) -> None:
     from rich.progress import track
     from rich.table import Table
 
-    from rag.eval import (
-        cutoffs,
-        evaluate,
-        load_golden,
-        resolve_sources,
-        save_results,
-        summary_table,
-    )
+    from rag.eval import evaluate, load_golden, resolve_sources, save_results, summary_table
     from rag.generation import build_chain, build_llm
     from rag.store import fetch_parents
     from rag.tokens import load_tokenizer
@@ -183,8 +176,7 @@ def cmd_eval(args: argparse.Namespace) -> None:
     results = evaluate(
         track(items, description="Ewaluacja", console=console),
         resolved,
-        # Dłuższy ranking tylko do recall@10; LLM dalej dostaje TOP_K rodziców.
-        retriever.model_copy(update={"k": max(cutoffs(retriever.k))}),
+        retriever,
         load_tokenizer(settings.chunking.tokenizer),
         top_k=retriever.k,
         chain=build_chain(retriever, build_llm(settings)) if args.generate else None,

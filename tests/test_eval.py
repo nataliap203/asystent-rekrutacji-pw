@@ -140,24 +140,25 @@ def test_reciprocal_rank():
     assert reciprocal_rank(["x"], [{"a"}]) == 0.0
 
 
-def test_cutoffs_include_10_and_top_k():
-    assert cutoffs(5) == [1, 3, 5, 10]
-    assert cutoffs(7) == [1, 3, 5, 7, 10]
+def test_cutoffs_do_not_exceed_top_k():
+    assert cutoffs(2) == [1, 2]
+    assert cutoffs(5) == [1, 3, 5]
+    assert cutoffs(10) == [1, 3, 5, 10]
     assert cutoffs(20) == [1, 3, 5, 10, 20]
 
 
-def test_only_recall_above_top_k_looks_beyond_the_context():
-    ranking = [parent(f"p{n}", Reference("a.pdf", pages=(n,))) for n in range(1, 11)]
-    item = gold(source_ids=["a.pdf#p8"])
-    metrics = retrieval_metrics(ranking[:5], ranking, item, {"a.pdf#p8": {"p8"}}, top_k=5)
-    assert metrics == {
+def test_retrieval_metrics_with_top_k_10():
+    context = [parent(f"p{n}", Reference("a.pdf", pages=(n,))) for n in range(1, 11)]
+    item = gold(source_ids=["a.pdf#p8", "a.pdf#p11"])
+    resolved = {"a.pdf#p8": {"p8"}, "a.pdf#p11": {"p11"}}
+    assert retrieval_metrics(context, item, resolved, top_k=10) == {
         "recall@1": 0.0,
         "recall@3": 0.0,
         "recall@5": 0.0,
-        "recall@10": 1.0,
-        "complete@5": False,
-        "mrr": 0.0,
-        "missing_sources": ["a.pdf#p8"],
+        "recall@10": 0.5,
+        "complete@10": False,
+        "mrr": 1 / 8,
+        "missing_sources": ["a.pdf#p11"],
     }
 
 
@@ -303,12 +304,11 @@ def resolved(retriever) -> dict[str, set[str]]:
 
 
 def test_retrieval_only_run(retriever, resolved, tokenizer):
-    wide = retriever.model_copy(update={"k": 10})
-    results = evaluate(ITEMS, resolved, wide, tokenizer, top_k=2)
+    results = evaluate(ITEMS, resolved, retriever, tokenizer, top_k=2)
 
     first, _, refuse = results["rows"]
-    assert len(first["retrieved"]) == 2  # the context, not the longer ranking
-    assert first["recall@10"] == 1.0
+    assert len(first["retrieved"]) == 2
+    assert "recall@10" not in results["summary"]
     assert (first["recall@1"], first["complete@2"], first["mrr"]) == (1.0, True, 1.0)
     assert first["missing_sources"] == []
     assert first["ctx_tokens"] > 0

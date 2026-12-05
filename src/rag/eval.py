@@ -9,10 +9,9 @@ Each source is therefore first resolved to the stored parents that contain it
 (`resolve_sources`), so the golden set does not depend on the chunking settings.
 
 Retrieval metrics (questions with `source_ids`; k counts parents):
-- recall@k: share of the expected sources contained in the top k parents. For k above `top_k` it
-  shows what a larger context or reranking could gain; the model does not see those parents,
+- recall@k: share of the expected sources contained in the top k parents (k up to `top_k`),
 - complete@k: whether all expected sources are in the context (k = `top_k`),
-- mrr: 1 / rank of the first relevant parent in the context, 0 if there is none,
+- mrr: 1 / rank of the first relevant parent, 0 if there is none,
 - ctx_tokens: size of the context (all questions); read recall next to this cost.
 
 Generation metrics:
@@ -249,29 +248,24 @@ def behavior_ok(
 
 
 def cutoffs(top_k: int) -> list[int]:
-    """Returns the k values for recall: 1, 3, 5, 10 and `top_k`.
+    """Returns the k values for recall: `top_k` and those of 1, 3, 5, 10 that are below it.
 
     Args:
-        top_k: Number of parents in the context.
+        top_k: Number of retrieved parents.
 
     Returns:
         Ascending cut-offs.
     """
-    return sorted({1, 3, 5, 10, top_k})
+    return sorted({k for k in (1, 3, 5, 10) if k < top_k} | {top_k})
 
 
 def retrieval_metrics(
-    context: list[Document],
-    ranking: list[Document],
-    item: GoldItem,
-    resolved: dict[str, set[str]],
-    top_k: int,
+    context: list[Document], item: GoldItem, resolved: dict[str, set[str]], top_k: int
 ) -> dict[str, Any]:
     """Computes the retrieval metrics of one question.
 
     Args:
-        context: Parents given to the model (up to `top_k`), best first.
-        ranking: Longer ranking, used only for recall with k above `top_k`.
+        context: Retrieved parents (up to `top_k`), best first.
         item: The question.
         resolved: Result of `resolve_sources`.
         top_k: Number of parents in the context.
@@ -282,17 +276,13 @@ def retrieval_metrics(
     """
     if not item.source_ids:
         return {}
-    context_ids = [str(doc.id) for doc in context]
-    ranking_ids = [str(doc.id) for doc in ranking]
+    retrieved = [str(doc.id) for doc in context]
     relevant = [resolved[sid] for sid in item.source_ids]
-    missing = [sid for sid in item.source_ids if resolved[sid].isdisjoint(context_ids)]
+    missing = [sid for sid in item.source_ids if resolved[sid].isdisjoint(retrieved)]
     return {
-        **{
-            f"recall@{k}": recall_at_k(context_ids if k <= top_k else ranking_ids, relevant, k)
-            for k in cutoffs(top_k)
-        },
+        **{f"recall@{k}": recall_at_k(retrieved, relevant, k) for k in cutoffs(top_k)},
         f"complete@{top_k}": not missing,
-        "mrr": reciprocal_rank(context_ids, relevant),
+        "mrr": reciprocal_rank(retrieved, relevant),
         "missing_sources": missing,
     }
 
@@ -344,11 +334,11 @@ def evaluate(
     Args:
         items: Questions (may be wrapped in a progress bar).
         resolved: Result of `resolve_sources`.
-        retriever: Retriever returning at least `max(cutoffs(top_k))` parents.
+        retriever: Retriever returning up to `top_k` parents; with `chain` used only after a
+            failed LLM call.
         tokenizer: Tokenizer for `ctx_tokens`.
         top_k: Number of parents in the context.
-        chain: Result of `build_chain` with a retriever limited to `top_k` parents; None evaluates
-            retrieval only.
+        chain: Result of `build_chain` with the same retriever; None evaluates retrieval only.
 
     Returns:
         `rows` (one per question), `summary`, `by_expected` and `by_category`.
@@ -363,14 +353,7 @@ def evaluate(
             "expected": item.expected,
         }
         rows.append(row)
-        try:
-            ranking = retriever.invoke(item.question)
-        except OpenAIError as err:  # the embedding endpoint
-            if chain is None:
-                raise
-            row["error"] = f"{type(err).__name__}: {err}"
-            continue
-        context = ranking[:top_k]
+        context: list[Document] | None = None
         if chain is not None:
             start = time.perf_counter()
             try:
@@ -385,9 +368,16 @@ def evaluate(
                     "latency_s": round(time.perf_counter() - start, 2),
                     **generation_metrics(result, item, resolved),
                 }
+        if context is None:
+            try:
+                context = retriever.invoke(item.question)
+            except OpenAIError:  # the embedding endpoint
+                if chain is None:
+                    raise
+                continue  # the row already has the error from the chain
         row["retrieved"] = [Reference.from_dict(doc.metadata["reference"]).label for doc in context]
         row["ctx_tokens"] = sum(count_tokens(doc.page_content, tokenizer) for doc in context)
-        row |= retrieval_metrics(context, ranking, item, resolved, top_k)
+        row |= retrieval_metrics(context, item, resolved, top_k)
     return {
         "rows": rows,
         "summary": summarize(rows, top_k),
