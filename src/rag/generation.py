@@ -11,6 +11,8 @@ reranking) can be inserted between the question and the prompt without changing 
 import re
 from dataclasses import dataclass
 
+import google.auth
+from google.auth.transport.requests import Request
 from langchain_core.documents import Document
 from langchain_core.language_models import BaseChatModel
 from langchain_core.output_parsers import StrOutputParser
@@ -126,10 +128,16 @@ def build_llm(settings: Settings) -> ChatOpenAI:
     Returns:
         A configured `ChatOpenAI`.
     """
+    api_key = settings.llm_api_key
+    if api_key == "gcloud":
+        creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+        creds.refresh(Request())
+        api_key = creds.token
+
     return ChatOpenAI(
         model=settings.llm_model,
         base_url=settings.llm_base_url,
-        api_key=settings.llm_api_key,
+        api_key=api_key,
         temperature=settings.llm_temperature,
         reasoning_effort=settings.llm_reasoning_effort or None,
         max_retries=settings.max_retries,
