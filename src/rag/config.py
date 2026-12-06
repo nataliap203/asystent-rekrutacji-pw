@@ -78,6 +78,8 @@ class Settings(BaseSettings):
         rerank_batch_size: Pairs scored in one forward pass.
         bm25_avg_len: Assumed average chunk length in lemmas, for BM25 length normalization;
             changing it needs a re-ingest.
+        rewrite_queries: Search queries the LLM writes from the question, searched besides
+            the question itself and fused with RRF; 0 turns query rewriting off.
         chunking: Splitting into parents and chunks.
     """
 
@@ -110,6 +112,7 @@ class Settings(BaseSettings):
     rerank_max_length: int = Field(8192, gt=0)
     rerank_batch_size: int = Field(1, gt=0)
     bm25_avg_len: float = Field(256.0, gt=0)
+    rewrite_queries: int = Field(0, ge=0)
     chunking: Chunking = Chunking()
 
     @model_validator(mode="after")
