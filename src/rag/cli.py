@@ -4,7 +4,7 @@ import argparse
 import logging
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from rich.console import Console
 from rich.logging import RichHandler
@@ -49,7 +49,7 @@ def cmd_ingest(args: argparse.Namespace) -> None:
 
 
 def build_retriever(args: argparse.Namespace) -> ParentRetriever:
-    """Creates the retriever from the settings and the `k`, `collection`, `source`, `mode` args.
+    """Creates the retriever from the settings and the command-line overrides.
 
     Args:
         args: Parsed arguments of `search` or `ask`.
@@ -72,17 +72,93 @@ def build_retriever(args: argparse.Namespace) -> ParentRetriever:
     if not client.collection_exists(chunks_name):
         raise RuntimeError(f"Brak kolekcji {chunks_name!r}. Uruchom najpierw: make ingest")
 
+    config = retrieval_config(args)
+    reranker = None
+    if config["rerank"]:
+        from rag.rerank import build_cross_encoder
+
+        reranker = build_cross_encoder(
+            settings.rerank_model, settings.rerank_max_length, settings.rerank_batch_size
+        )
     return ParentRetriever(
         client=client,
         embeddings=build_embeddings(settings),
         chunks_collection=chunks_name,
         parents_collection=parents_name,
-        k=args.k or settings.top_k,
-        search_mode=args.mode or settings.search_mode,
-        prefetch_limit=settings.prefetch_limit,
+        k=config["top_k"],
+        search_mode=config["search_mode"],
+        prefetch_limit=config["prefetch_limit"],
+        reranker=reranker,
+        rerank_candidates=config["rerank_candidates"],
+        rerank_input=config["rerank_input"],
+        rerank_chunks_per_parent=config["rerank_chunks_per_parent"],
         query_filter=models.Filter(must=[match("metadata.source", args.source)])
         if args.source
         else None,
+    )
+
+
+def retrieval_config(args: argparse.Namespace) -> dict[str, Any]:
+    """Merges the retrieval settings from `.env` with the command-line overrides.
+
+    Args:
+        args: Parsed arguments of `search`, `ask` or `eval`; a None flag keeps the setting.
+
+    Returns:
+        Effective retrieval and rerank settings, keyed like the `Settings` fields.
+    """
+    settings = get_settings()
+    overrides = {
+        "top_k": args.k,
+        "search_mode": args.mode,
+        "prefetch_limit": args.prefetch_limit,
+        "rerank": args.rerank,
+        "rerank_candidates": args.rerank_candidates,
+        "rerank_input": args.rerank_input,
+        "rerank_chunks_per_parent": args.rerank_chunks_per_parent,
+    }
+    config = {
+        name: getattr(settings, name) if value is None else value
+        for name, value in overrides.items()
+    }
+    config |= {
+        "rerank_model": settings.rerank_model,
+        "rerank_max_length": settings.rerank_max_length,
+    }
+    return config
+
+
+def add_retrieval_args(parser: argparse.ArgumentParser) -> None:
+    """Adds the retrieval options shared by `search`, `ask` and `eval`.
+
+    Args:
+        parser: Subcommand parser to extend.
+    """
+    parser.add_argument("-k", type=int, help="liczba rodziców (domyślnie TOP_K)")
+    parser.add_argument("--collection", help="nazwa kolekcji (domyślnie COLLECTION)")
+    parser.add_argument(
+        "--mode", choices=SEARCH_MODES, help="tryb wyszukiwania (domyślnie SEARCH_MODE)"
+    )
+    parser.add_argument(
+        "--prefetch-limit", type=int, help="chunki z dense i BM25 przed fuzją (PREFETCH_LIMIT)"
+    )
+    parser.add_argument(
+        "--rerank",
+        action=argparse.BooleanOptionalAction,
+        help="reranking cross-encoderem (domyślnie RERANK)",
+    )
+    parser.add_argument(
+        "--rerank-candidates", type=int, help="rodzice oceniani przez reranker (RERANK_CANDIDATES)"
+    )
+    parser.add_argument(
+        "--rerank-input",
+        choices=("parent", "chunk"),
+        help="co ocenia reranker: najlepsze chunki rodzica lub cały rodzic (RERANK_INPUT)",
+    )
+    parser.add_argument(
+        "--rerank-chunks-per-parent",
+        type=int,
+        help="ile chunków każdego rodzica ocenia reranker (RERANK_CHUNKS_PER_PARENT)",
     )
 
 
@@ -204,12 +280,17 @@ def cmd_eval(args: argparse.Namespace) -> None:
         )
 
     collection = args.collection or settings.collection
+    config = retrieval_config(args)
     label = f"{golden.stem}_{collection}" + (f"_{settings.llm_model}" if args.generate else "")
+    if config["rerank"]:
+        label += f"_rerank-{config['rerank_input']}"
+        if config["rerank_input"] == "chunk":
+            label += str(config["rerank_chunks_per_parent"])
     run = {
         "golden": str(golden),
         "collection": collection,
-        "top_k": retriever.k,
         "generate": args.generate,
+        **config,
     }
     path = save_results(results, settings, Path("eval/results"), label, run)
     console.print(f"[dim]Zapisano: {path} (i raport .md)[/]")
@@ -238,19 +319,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("search", help="pokaż, co znajduje retrieval (bez generacji)")
     p.add_argument("questions", nargs="+")
-    p.add_argument("-k", type=int, help="liczba rodziców (domyślnie TOP_K)")
-    p.add_argument("--collection")
+    add_retrieval_args(p)
     p.add_argument("--source", help="szukaj tylko w pliku o tej nazwie")
-    p.add_argument("--mode", choices=SEARCH_MODES, help="tryb wyszukiwania (domyślnie SEARCH_MODE)")
     p.add_argument("--show-context", action="store_true", help="pokaż pełny tekst rodziców")
     p.set_defaults(func=cmd_search)
 
     p = sub.add_parser("ask", help="odpowiedz na pytanie z cytatami (retrieval + LLM)")
     p.add_argument("questions", nargs="+")
-    p.add_argument("-k", type=int, help="liczba rodziców w kontekście (domyślnie TOP_K)")
-    p.add_argument("--collection")
+    add_retrieval_args(p)
     p.add_argument("--source", help="szukaj tylko w pliku o tej nazwie")
-    p.add_argument("--mode", choices=SEARCH_MODES, help="tryb wyszukiwania (domyślnie SEARCH_MODE)")
     p.add_argument(
         "--show-sources", action="store_true", help="pokaż wszystkie pobrane źródła ze score"
     )
@@ -259,8 +336,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("eval", help="policz metryki na golden secie")
     p.add_argument("--golden", default="eval/golden.jsonl", help="plik JSONL z pytaniami")
     p.add_argument("--generate", action="store_true", help="oceniaj też odpowiedzi LLM-a (wolniej)")
-    p.add_argument("-k", type=int, help="liczba rodziców (domyślnie TOP_K)")
-    p.add_argument("--collection")
+    add_retrieval_args(p)
     p.set_defaults(func=cmd_eval, source=None)
     return parser
 

@@ -67,6 +67,15 @@ class Settings(BaseSettings):
         top_k: Default number of parents returned by retrieval.
         search_mode: `"hybrid"` fuses dense and BM25 results (RRF); `"dense"` uses vectors only.
         prefetch_limit: Chunks taken from each of the dense and BM25 searches before fusion.
+        rerank: Rerank retrieved parents with a cross-encoder.
+        rerank_model: Hugging Face cross-encoder used for reranking.
+        rerank_candidates: Parents retrieved before reranking (the best `top_k` are kept).
+        rerank_input: Text scored by the reranker: `"chunk"` (the best chunks of each parent,
+            the parent gets the highest score; faster) or `"parent"` (what the LLM gets).
+        rerank_chunks_per_parent: Chunks of each parent scored when `rerank_input` is
+            `"chunk"`.
+        rerank_max_length: Maximum tokens of a (question, text) pair; longer are truncated.
+        rerank_batch_size: Pairs scored in one forward pass.
         bm25_avg_len: Assumed average chunk length in lemmas, for BM25 length normalization;
             changing it needs a re-ingest.
         chunking: Splitting into parents and chunks.
@@ -86,15 +95,20 @@ class Settings(BaseSettings):
     embed_base_url: str = ""
     embed_api_key: str = ""
     embed_model: str = "qwen3-embedding:0.6b"
-    embed_query_instruction: str = (
-        "Given a question, retrieve passages from the documents that answer it"
-    )
+    embed_query_instruction: str = ""
     data_dir: str = "data/raw"
     qdrant_url: str = "http://localhost:6333"
     collection: str = "docs"
     top_k: int = Field(5, gt=0)
     search_mode: Literal["dense", "hybrid"] = "hybrid"
     prefetch_limit: int = Field(20, gt=0)
+    rerank: bool = False
+    rerank_model: str = "sdadas/polish-reranker-roberta-v3"
+    rerank_candidates: int = Field(20, gt=0)
+    rerank_input: Literal["parent", "chunk"] = "chunk"
+    rerank_chunks_per_parent: int = Field(3, gt=0)
+    rerank_max_length: int = Field(8192, gt=0)
+    rerank_batch_size: int = Field(1, gt=0)
     bm25_avg_len: float = Field(256.0, gt=0)
     chunking: Chunking = Chunking()
 
