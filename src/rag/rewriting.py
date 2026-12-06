@@ -11,24 +11,32 @@ receives the original question.
 """
 
 import logging
-import re
 
 from langchain_core.callbacks import CallbackManagerForRetrieverRun, Callbacks
 from langchain_core.documents import Document
+from langchain_core.exceptions import OutputParserException
 from langchain_core.language_models import BaseChatModel
-from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.retrievers import BaseRetriever
 from openai import OpenAIError
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
+
+
+class RewrittenQueries(BaseModel):
+    """Search queries written by the model; the schema of its structured output."""
+
+    queries: list[str] = Field(
+        description="Krótkie zapytania do wyszukiwarki dokumentów, jedno na każdą potrzebną informację."
+    )
+
 
 REWRITE_SYSTEM_PROMPT = """\
 Przygotowujesz zapytania do wyszukiwarki dokumentów rekrutacyjnych Politechniki Warszawskiej \
 (rok akademicki 2026/2027). Nie odpowiadasz na pytania.
 
-Przepisz pytanie kandydata na co najwyżej {n} krótkich zapytań, po jednym w linii.
+Przepisz pytanie kandydata na co najwyżej {n} krótkich zapytań.
 - Pytanie złożone rozbij na osobne zapytania, po jednym na każdą potrzebną informację \
 (np. sposób liczenia punktów kwalifikacyjnych, wagi przedmiotów na kierunku, próg punktowy, \
 terminy w harmonogramie rekrutacji, wymagane dokumenty).
@@ -37,36 +45,11 @@ rozszerzonym” zamiast „rozszerzona matma”).
 - Zachowaj nazwy kierunków, wydziałów, stopień i formę studiów, jeśli występują w pytaniu. \
 NIE dopisuj stopnia, formy studiów, kierunku ani wydziału, których w pytaniu nie ma.
 - Nie podawaj wyników, liczb ani dat, których nie ma w pytaniu.
-- Wypisz same zapytania: bez numeracji, komentarzy i wstępu.
 """
 
 REWRITE_PROMPT = ChatPromptTemplate.from_messages(
     [("system", REWRITE_SYSTEM_PROMPT), ("human", "Pytanie: {question}")]
 )
-
-# Numbering and bullets that models add despite the instruction: "1.", "2)", "-", "*", "•".
-_LIST_PREFIX = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s*")
-_THINK = re.compile(r"<think>.*?</think>", flags=re.DOTALL)
-_QUOTES = "\"'„”“`"
-
-
-def parse_queries(text: str, n: int) -> list[str]:
-    """Extracts search queries from the model output, one per line.
-
-    Args:
-        text: Model output.
-        n: Maximum number of queries.
-
-    Returns:
-        Up to `n` distinct queries (case ignored) without list markers or quotes, in order.
-        Lines ending with a colon are taken for a preamble ("Zapytania:") and skipped.
-    """
-    queries: dict[str, str] = {}
-    for line in _THINK.sub("", text).splitlines():
-        query = _LIST_PREFIX.sub("", line).strip().strip(_QUOTES).strip()
-        if query and not query.endswith(":"):
-            queries.setdefault(query.casefold(), query)
-    return list(queries.values())[:n]
 
 
 def rrf_fuse(
@@ -114,7 +97,8 @@ class RewritingRetriever(BaseRetriever):
         llm: Chat model that writes the queries.
         n_queries: Maximum number of queries written by the model (the original is extra).
         k: Maximum number of parents after fusion; set it to the `k` of `base`.
-        strict: Raise when the model call fails instead of searching the question only. Use it
+        strict: Raise when the model call or its structured output fails instead of searching the
+            question only. Use it
             in evaluation, where a silent fallback would report baseline results as rewriting.
     """
 
@@ -137,20 +121,20 @@ class RewritingRetriever(BaseRetriever):
 
         Raises:
             OpenAIError: If the model call fails and `strict` is set.
+            OutputParserException: If the output does not fit the schema and `strict` is set.
         """
-        chain = REWRITE_PROMPT | self.llm | StrOutputParser()
+        chain = REWRITE_PROMPT | self.llm.with_structured_output(RewrittenQueries)
         try:
-            text = chain.invoke(
+            result = chain.invoke(
                 {"question": question, "n": self.n_queries}, config={"callbacks": callbacks}
             )
-        except OpenAIError as err:
+        except (OpenAIError, OutputParserException) as err:
             if self.strict:
                 raise
             logger.warning("Query rewriting failed, searching the question only: %s", err)
             return [question]
-        rewritten = [
-            q for q in parse_queries(text, self.n_queries) if q.casefold() != question.casefold()
-        ]
+        queries = result.queries[: self.n_queries]  # ty: ignore[missing-attribute]
+        rewritten = [q for q in queries if q != question]
         logger.info("Rewritten queries for %r: %s", question, rewritten)
         return [question, *rewritten]
 

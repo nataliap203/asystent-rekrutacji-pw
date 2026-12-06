@@ -1,17 +1,19 @@
-"""Query rewriting: parsing the model output, RRF fusion and the retriever with a fake LLM."""
+"""Query rewriting: RRF fusion and the retriever with a fake LLM."""
 
 import pytest
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.documents import Document
+from langchain_core.exceptions import OutputParserException
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
 from langchain_core.retrievers import BaseRetriever
+from langchain_core.runnables import RunnableLambda
 from openai import OpenAIError
 from pydantic import Field
 
 from rag.eval import GoldItem, evaluate
 from rag.generation import build_chain
 from rag.models import Reference
-from rag.rewriting import RewritingRetriever, parse_queries, rrf_fuse
+from rag.rewriting import RewritingRetriever, rrf_fuse
 
 
 def _doc(name: str) -> Document:
@@ -36,11 +38,28 @@ class DictRetriever(BaseRetriever):
         return self.results.get(query, [])
 
 
-class BrokenChatModel(FakeListChatModel):
+class FakeChatModel(FakeListChatModel):
+    """Fake chat model; structured output turns each response line into one query."""
+
+    def with_structured_output(self, schema, **kwargs):
+        return self | RunnableLambda(lambda message: schema(queries=message.content.splitlines()))
+
+
+class BrokenChatModel(FakeChatModel):
     """A chat model whose endpoint is down."""
 
     def _call(self, *args, **kwargs):
         raise OpenAIError("connection refused")
+
+
+class InvalidOutputChatModel(FakeChatModel):
+    """A chat model whose output does not fit the schema."""
+
+    def with_structured_output(self, schema, **kwargs):
+        def fail(_):
+            raise OutputParserException("not a valid RewrittenQueries")
+
+        return self | RunnableLambda(fail)
 
 
 class _Recorder(BaseCallbackHandler):
@@ -49,29 +68,6 @@ class _Recorder(BaseCallbackHandler):
 
     def on_chat_model_start(self, serialized, messages, **kwargs):
         self.seen.append("\n".join(m.content for m in messages[0]))
-
-
-# ---------------------------------------------------------------------------- parse_queries
-
-
-def test_parse_queries_strips_list_markers_and_quotes():
-    text = '1. wagi przedmiotów\n2) "próg punktowy"\n- harmonogram\n* „opłata”\n• terminy'
-    assert parse_queries(text, n=5) == [
-        "wagi przedmiotów",
-        "próg punktowy",
-        "harmonogram",
-        "opłata",
-        "terminy",
-    ]
-
-
-def test_parse_queries_skips_blank_lines_preamble_duplicates_and_thinking():
-    text = "<think>\nmyślę\n</think>\nZapytania:\n\nwagi przedmiotów\nWagi przedmiotów\nopłata\n"
-    assert parse_queries(text, n=5) == ["wagi przedmiotów", "opłata"]
-
-
-def test_parse_queries_keeps_at_most_n():
-    assert parse_queries("a\nb\nc\nd", n=2) == ["a", "b"]
 
 
 # --------------------------------------------------------------------------------- rrf_fuse
@@ -101,7 +97,7 @@ def test_rrf_fuse_keeps_metadata_of_the_best_rank():
 
 def test_retriever_searches_question_and_rewritten_queries():
     base = DictRetriever(results={"Pytanie?": [A], "wagi przedmiotów": [B], "próg": [C]}, seen=[])
-    llm = FakeListChatModel(responses=["wagi przedmiotów\npróg\nPytanie?"])
+    llm = FakeChatModel(responses=["wagi przedmiotów\npróg\nPytanie?"])
     retriever = RewritingRetriever(base=base, llm=llm, n_queries=3, k=5)
 
     documents = retriever.invoke("Pytanie?")
@@ -116,6 +112,28 @@ def test_retriever_falls_back_to_the_question_when_the_llm_fails():
 
     assert [doc.id for doc in retriever.invoke("Pytanie?")] == ["A"]
     assert base.seen == ["Pytanie?"]
+
+
+def test_retriever_falls_back_to_the_question_when_the_output_is_invalid():
+    base = DictRetriever(results={"Pytanie?": [A]})
+    retriever = RewritingRetriever(
+        base=base, llm=InvalidOutputChatModel(responses=[""]), n_queries=3
+    )
+
+    assert [doc.id for doc in retriever.invoke("Pytanie?")] == ["A"]
+    assert base.seen == ["Pytanie?"]
+
+
+def test_strict_retriever_raises_when_the_output_is_invalid():
+    retriever = RewritingRetriever(
+        base=DictRetriever(results={}),
+        llm=InvalidOutputChatModel(responses=[""]),
+        n_queries=3,
+        strict=True,
+    )
+
+    with pytest.raises(OutputParserException):
+        retriever.invoke("Pytanie?")
 
 
 def test_strict_retriever_raises_when_the_llm_fails():
@@ -143,7 +161,7 @@ def test_evaluate_reports_a_failed_rewrite_as_an_error(tokenizer):
 
 def test_rewrite_prompt_contains_the_question_and_the_limit():
     seen: list[str] = []
-    llm = FakeListChatModel(responses=["wagi"])
+    llm = FakeChatModel(responses=["wagi"])
     retriever = RewritingRetriever(base=DictRetriever(results={}, seen=[]), llm=llm, n_queries=4)
 
     retriever.queries("Ile punktów?", callbacks=[_Recorder(seen)])
@@ -154,7 +172,7 @@ def test_rewrite_prompt_contains_the_question_and_the_limit():
 
 def test_chain_answers_the_original_question():
     base = DictRetriever(results={"Pytanie?": [A], "przepisane": [B]}, seen=[])
-    llm = FakeListChatModel(responses=["przepisane", "Odpowiedź [2]."])
+    llm = FakeChatModel(responses=["przepisane", "Odpowiedź [2]."])
     seen: list[str] = []
     chain = build_chain(RewritingRetriever(base=base, llm=llm, n_queries=1), llm)
 
