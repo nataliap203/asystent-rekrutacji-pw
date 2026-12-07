@@ -205,6 +205,68 @@ def test_query_without_terms_falls_back_to_dense(run_ingest, docs, client, embed
     assert retriever(client, embeddings).invoke("???")  # no BM25 terms, still answers
 
 
+def prefer(word: str):
+    """Fake reranker: texts containing `word` score 1, the rest 0."""
+    seen: list[list[str]] = []
+
+    def rerank(question: str, texts: list[str]) -> list[float]:
+        seen.append(texts)
+        return [1.0 if word in text else 0.0 for text in texts]
+
+    rerank.seen = seen  # ty: ignore[unresolved-attribute]
+    return rerank
+
+
+def test_reranker_reorders_and_keeps_k(run_ingest, docs, client, embeddings):
+    run_ingest([docs])
+    reranker = prefer("USOS")
+
+    results = retriever(
+        client, embeddings, k=1, reranker=reranker, rerank_candidates=3, rerank_input="parent"
+    ).invoke("Jaki jest telefon do dziekanatu?")
+
+    assert len(reranker.seen[0]) == 3  # candidates, not k
+    assert len(results) == 1
+    top = results[0]
+    assert Reference.from_dict(top.metadata["reference"]).ids == ["Kontakty.md#Akademik"]
+    assert top.metadata["score"] == 1.0
+    assert "retrieval_score" in top.metadata
+
+
+def csv_top(client, embeddings, chunks_per_parent: int):
+    """Reranks by chunks, preferring the Architektura row while the query names Informatyka."""
+    reranker = prefer("Architektura")
+    results = retriever(
+        client,
+        embeddings,
+        k=3,
+        reranker=reranker,
+        rerank_input="chunk",
+        rerank_chunks_per_parent=chunks_per_parent,
+    ).invoke("Informatyka próg")
+    csv = next(d for d in results if d.metadata["source"] == "Progi.csv")
+    return csv, reranker.seen[0]
+
+
+def test_reranker_scores_several_chunks_per_parent(run_ingest, docs, client, embeddings):
+    run_ingest([docs])
+
+    csv, seen = csv_top(client, embeddings, chunks_per_parent=3)
+
+    assert all(text != csv.page_content for text in seen)  # chunks, not parents
+    assert csv.metadata["score"] == 1.0  # best of its chunks
+    assert "Architektura" in csv.metadata["matched_chunk"]  # points to the reranked best
+
+
+def test_reranker_with_one_chunk_sees_only_the_search_best(run_ingest, docs, client, embeddings):
+    run_ingest([docs])
+
+    csv, _ = csv_top(client, embeddings, chunks_per_parent=1)
+
+    assert "Informatyka" in csv.metadata["matched_chunk"]
+    assert csv.metadata["score"] == 0.0
+
+
 def test_collection_without_bm25_is_rejected(client, settings):
     chunks_name, _ = collection_names("test")
     client.create_collection(

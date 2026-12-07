@@ -130,7 +130,14 @@ def build_llm(settings: Settings) -> ChatOpenAI:
     """
     api_key = settings.llm_api_key
     if api_key == "gcloud":
-        creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+        scopes = ["https://www.googleapis.com/auth/cloud-platform"]
+        if settings.google_application_credentials:
+            # pydantic-settings reads .env without exporting it, so google.auth would not see it.
+            creds, _ = google.auth.load_credentials_from_file(
+                settings.google_application_credentials, scopes=scopes
+            )
+        else:
+            creds, _ = google.auth.default(scopes=scopes)
         creds.refresh(Request())
         api_key = creds.token
 

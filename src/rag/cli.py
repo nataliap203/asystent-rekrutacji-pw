@@ -4,7 +4,7 @@ import argparse
 import logging
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from rich.console import Console
 from rich.logging import RichHandler
@@ -13,10 +13,16 @@ from rich.markup import escape
 from rag.config import get_settings
 
 if TYPE_CHECKING:
+    from langchain_core.language_models import BaseChatModel
+    from langchain_core.retrievers import BaseRetriever
+
     from rag.retrieval import ParentRetriever
 
 console = Console()
 SEARCH_MODES = ("dense", "hybrid")
+REWRITE_HELP = (
+    "query rewriting: ile zapytań LLM pisze z pytania, 0 = wyłączone (domyślnie REWRITE_QUERIES)"
+)
 
 
 def cmd_ingest(args: argparse.Namespace) -> None:
@@ -49,7 +55,7 @@ def cmd_ingest(args: argparse.Namespace) -> None:
 
 
 def build_retriever(args: argparse.Namespace) -> ParentRetriever:
-    """Creates the retriever from the settings and the `k`, `collection`, `source`, `mode` args.
+    """Creates the retriever from the settings and the command-line overrides.
 
     Args:
         args: Parsed arguments of `search` or `ask`.
@@ -72,35 +78,160 @@ def build_retriever(args: argparse.Namespace) -> ParentRetriever:
     if not client.collection_exists(chunks_name):
         raise RuntimeError(f"Brak kolekcji {chunks_name!r}. Uruchom najpierw: make ingest")
 
+    config = retrieval_config(args)
+    reranker = None
+    if config["rerank"]:
+        from rag.rerank import build_cross_encoder
+
+        reranker = build_cross_encoder(
+            settings.rerank_model, settings.rerank_max_length, settings.rerank_batch_size
+        )
     return ParentRetriever(
         client=client,
         embeddings=build_embeddings(settings),
         chunks_collection=chunks_name,
         parents_collection=parents_name,
-        k=args.k or settings.top_k,
-        search_mode=args.mode or settings.search_mode,
-        prefetch_limit=settings.prefetch_limit,
+        k=config["top_k"],
+        search_mode=config["search_mode"],
+        prefetch_limit=config["prefetch_limit"],
+        reranker=reranker,
+        rerank_candidates=config["rerank_candidates"],
+        rerank_input=config["rerank_input"],
+        rerank_chunks_per_parent=config["rerank_chunks_per_parent"],
         query_filter=models.Filter(must=[match("metadata.source", args.source)])
         if args.source
         else None,
     )
 
 
+def retrieval_config(args: argparse.Namespace) -> dict[str, Any]:
+    """Merges the retrieval settings from `.env` with the command-line overrides.
+
+    Args:
+        args: Parsed arguments of `search`, `ask` or `eval`; a None flag keeps the setting.
+
+    Returns:
+        Effective retrieval and rerank settings, keyed like the `Settings` fields.
+    """
+    settings = get_settings()
+    overrides = {
+        "top_k": args.k,
+        "search_mode": args.mode,
+        "prefetch_limit": args.prefetch_limit,
+        "rerank": args.rerank,
+        "rerank_candidates": args.rerank_candidates,
+        "rerank_input": args.rerank_input,
+        "rerank_chunks_per_parent": args.rerank_chunks_per_parent,
+    }
+    config = {
+        name: getattr(settings, name) if value is None else value
+        for name, value in overrides.items()
+    }
+    config |= {
+        "rerank_model": settings.rerank_model,
+        "rerank_max_length": settings.rerank_max_length,
+    }
+    return config
+
+
+def add_retrieval_args(parser: argparse.ArgumentParser) -> None:
+    """Adds the retrieval options shared by `search`, `ask` and `eval`.
+
+    Args:
+        parser: Subcommand parser to extend.
+    """
+    parser.add_argument("-k", type=int, help="liczba rodziców (domyślnie TOP_K)")
+    parser.add_argument("--collection", help="nazwa kolekcji (domyślnie COLLECTION)")
+    parser.add_argument(
+        "--mode", choices=SEARCH_MODES, help="tryb wyszukiwania (domyślnie SEARCH_MODE)"
+    )
+    parser.add_argument(
+        "--prefetch-limit", type=int, help="chunki z dense i BM25 przed fuzją (PREFETCH_LIMIT)"
+    )
+    parser.add_argument(
+        "--rerank",
+        action=argparse.BooleanOptionalAction,
+        help="reranking cross-encoderem (domyślnie RERANK)",
+    )
+    parser.add_argument(
+        "--rerank-candidates", type=int, help="rodzice oceniani przez reranker (RERANK_CANDIDATES)"
+    )
+    parser.add_argument(
+        "--rerank-input",
+        choices=("parent", "chunk"),
+        help="co ocenia reranker: najlepsze chunki rodzica lub cały rodzic (RERANK_INPUT)",
+    )
+    parser.add_argument(
+        "--rerank-chunks-per-parent",
+        type=int,
+        help="ile chunków każdego rodzica ocenia reranker (RERANK_CHUNKS_PER_PARENT)",
+    )
+    parser.add_argument("--rewrite", type=int, metavar="N", help=REWRITE_HELP)
+
+
+def rewrite_count(args: argparse.Namespace) -> int:
+    """Number of rewritten queries: the `rewrite` arg, or `REWRITE_QUERIES` if not given.
+
+    Args:
+        args: Parsed arguments of `search`, `ask` or `eval`.
+
+    Returns:
+        0 if query rewriting is off.
+    """
+    return get_settings().rewrite_queries if args.rewrite is None else args.rewrite
+
+
+def with_rewriting(
+    retriever: ParentRetriever, llm: BaseChatModel, n: int, *, strict: bool = False
+) -> BaseRetriever:
+    """Wraps the retriever in query rewriting, unless `n` is 0.
+
+    Args:
+        retriever: Retriever for a single query.
+        llm: Chat model that writes the queries.
+        n: Maximum number of rewritten queries.
+        strict: A failed rewrite raises instead of searching the question only (evaluation).
+
+    Returns:
+        A `RewritingRetriever` returning as many parents as `retriever`, or `retriever` itself.
+    """
+    from rag.rewriting import RewritingRetriever
+
+    if n == 0:
+        return retriever
+    return RewritingRetriever(base=retriever, llm=llm, n_queries=n, k=retriever.k, strict=strict)
+
+
 def cmd_search(args: argparse.Namespace) -> None:
     """Runs `rag search`: prints the retrieved parents for each question.
 
+    With query rewriting the queries written by the LLM are printed first.
+
     Args:
-        args: Parsed arguments: `questions`, `k`, `collection`, `source`, `show_context`.
+        args: Parsed arguments: `questions`, `k`, `collection`, `source`, `mode`, `rewrite`,
+            `show_context`.
     """
+    from rag.generation import build_llm
     from rag.models import Reference
+    from rag.rewriting import RewritingRetriever
     from rag.tokens import count_tokens, load_tokenizer
 
     settings = get_settings()
     retriever = build_retriever(args)
+    n_rewrite = rewrite_count(args)
+    if n_rewrite:
+        retriever = with_rewriting(retriever, build_llm(settings), n_rewrite)
     tokenizer = load_tokenizer(settings.chunking.tokenizer)
     for question in args.questions:
-        documents = retriever.invoke(question)
-        console.rule(question)
+        console.rule(escape(question))
+        if isinstance(retriever, RewritingRetriever):
+            queries = retriever.queries(question)
+            console.print("[bold]Zapytania:[/]")
+            for query in queries:
+                console.print(escape(f"  • {query}"), highlight=False)
+            documents = retriever.search(queries)
+        else:
+            documents = retriever.invoke(question)
         for rank, document in enumerate(documents, start=1):
             meta = document.metadata
             ref = Reference.from_dict(meta["reference"])
@@ -112,6 +243,8 @@ def cmd_search(args: argparse.Namespace) -> None:
                 f"{tokens} tokenów)[/]",
                 highlight=False,
             )
+            if "matched_query" in meta:
+                console.print(escape(f"    zapytanie: {meta['matched_query']}"), style="dim")
             console.print(escape(f"    {' '.join(meta['matched_chunk'].split())[:160]}"))
             if args.show_context:
                 console.print(escape(document.page_content))
@@ -123,13 +256,14 @@ def cmd_ask(args: argparse.Namespace) -> None:
     """Runs `rag ask`: answers each question from the retrieved context, with citations.
 
     Args:
-        args: Parsed arguments: `questions`, `k`, `collection`, `source`, `show_sources`.
+        args: Parsed arguments: `questions`, `k`, `collection`, `source`, `mode`, `rewrite`,
+            `show_sources`.
     """
     from rag.generation import build_chain, build_llm
     from rag.models import Reference
 
-    settings = get_settings()
-    chain = build_chain(build_retriever(args), build_llm(settings))
+    llm = build_llm(get_settings())
+    chain = build_chain(with_rewriting(build_retriever(args), llm, rewrite_count(args)), llm)
     for question in args.questions:
         result = chain.invoke(question)
         console.rule(escape(question))
@@ -158,7 +292,8 @@ def cmd_eval(args: argparse.Namespace) -> None:
     """Runs `rag eval`: computes the metrics on the golden set, prints and saves them.
 
     Args:
-        args: Parsed arguments: `golden`, `generate`, `k`, `collection`, `source` (always None).
+        args: Parsed arguments: `golden`, `generate`, `k`, `collection`, `mode`, `rewrite`,
+            `source` (always None).
 
     Raises:
         RuntimeError: If the LLM failed on every question.
@@ -174,15 +309,20 @@ def cmd_eval(args: argparse.Namespace) -> None:
     settings = get_settings()
     golden = Path(args.golden)
     items = load_golden(golden)
-    retriever = build_retriever(args)
-    resolved = resolve_sources(items, fetch_parents(retriever.client, retriever.parents_collection))
+    base = build_retriever(args)
+    resolved = resolve_sources(items, fetch_parents(base.client, base.parents_collection))
+    n_rewrite = rewrite_count(args)
+    llm = build_llm(settings) if args.generate or n_rewrite else None
+    # strict: a failed rewrite becomes an error row (or stops a retrieval-only run) instead of
+    # silently measuring the question alone under the rewriting label.
+    retriever = with_rewriting(base, llm, n_rewrite, strict=True) if llm is not None else base
     results = evaluate(
         track(items, description="Ewaluacja", console=console),
         resolved,
         retriever,
         load_tokenizer(settings.chunking.tokenizer),
-        top_k=retriever.k,
-        chain=build_chain(retriever, build_llm(settings)) if args.generate else None,
+        top_k=base.k,
+        chain=build_chain(retriever, llm) if args.generate and llm is not None else None,
     )
 
     errors = [row["error"] for row in results["rows"] if "error" in row]
@@ -204,12 +344,22 @@ def cmd_eval(args: argparse.Namespace) -> None:
         )
 
     collection = args.collection or settings.collection
-    label = f"{golden.stem}_{collection}" + (f"_{settings.llm_model}" if args.generate else "")
+    config = retrieval_config(args)
+    label = (
+        f"{golden.stem}_{collection}"
+        + (f"_rw{n_rewrite}" if n_rewrite else "")
+        + (f"_{settings.llm_model}" if args.generate else "")
+    )
+    if config["rerank"]:
+        label += f"_rerank-{config['rerank_input']}"
+        if config["rerank_input"] == "chunk":
+            label += str(config["rerank_chunks_per_parent"])
     run = {
         "golden": str(golden),
         "collection": collection,
-        "top_k": retriever.k,
+        "rewrite_queries": n_rewrite,
         "generate": args.generate,
+        **config,
     }
     path = save_results(results, settings, Path("eval/results"), label, run)
     console.print(f"[dim]Zapisano: {path} (i raport .md)[/]")
@@ -238,19 +388,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("search", help="pokaż, co znajduje retrieval (bez generacji)")
     p.add_argument("questions", nargs="+")
-    p.add_argument("-k", type=int, help="liczba rodziców (domyślnie TOP_K)")
-    p.add_argument("--collection")
+    add_retrieval_args(p)
     p.add_argument("--source", help="szukaj tylko w pliku o tej nazwie")
-    p.add_argument("--mode", choices=SEARCH_MODES, help="tryb wyszukiwania (domyślnie SEARCH_MODE)")
     p.add_argument("--show-context", action="store_true", help="pokaż pełny tekst rodziców")
     p.set_defaults(func=cmd_search)
 
     p = sub.add_parser("ask", help="odpowiedz na pytanie z cytatami (retrieval + LLM)")
     p.add_argument("questions", nargs="+")
-    p.add_argument("-k", type=int, help="liczba rodziców w kontekście (domyślnie TOP_K)")
-    p.add_argument("--collection")
+    add_retrieval_args(p)
     p.add_argument("--source", help="szukaj tylko w pliku o tej nazwie")
-    p.add_argument("--mode", choices=SEARCH_MODES, help="tryb wyszukiwania (domyślnie SEARCH_MODE)")
     p.add_argument(
         "--show-sources", action="store_true", help="pokaż wszystkie pobrane źródła ze score"
     )
@@ -259,8 +405,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("eval", help="policz metryki na golden secie")
     p.add_argument("--golden", default="eval/golden.jsonl", help="plik JSONL z pytaniami")
     p.add_argument("--generate", action="store_true", help="oceniaj też odpowiedzi LLM-a (wolniej)")
-    p.add_argument("-k", type=int, help="liczba rodziców (domyślnie TOP_K)")
-    p.add_argument("--collection")
+    add_retrieval_args(p)
     p.set_defaults(func=cmd_eval, source=None)
     return parser
 

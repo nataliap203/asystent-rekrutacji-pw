@@ -1,20 +1,14 @@
 #!/usr/bin/env sh
 # Uruchamia Ollamę w tle (natywnie, nie w Dockerze), jeśli jeszcze nie działa.
-# Adres bierze z LLM_BASE_URL w .env (domyślnie http://localhost:11434/v1).
+# Zawsze lokalnie (Ollama obsługuje też embeddingi), niezależnie od LLM_BASE_URL.
+# Inny adres: OLLAMA_URL=http://localhost:PORT make ollama
 set -e
-[ -f .env ] && . ./.env
-ROOT=${LLM_BASE_URL:-http://localhost:11434/v1}
-ROOT=${ROOT%/}
-ROOT=${ROOT%/v1}
+ROOT=${OLLAMA_URL:-http://localhost:11434}
 
 if curl -sf "$ROOT/api/version" > /dev/null; then
   echo "Ollama już działa: $ROOT"
   exit 0
 fi
-case "$ROOT" in
-  http://localhost:*|http://127.0.0.1:*) ;;
-  *) echo "LLM_BASE_URL wskazuje na zdalny serwer ($ROOT) - nie uruchamiam lokalnej Ollamy"; exit 0 ;;
-esac
 command -v ollama > /dev/null || { echo "Brak polecenia ollama: https://ollama.com/download"; exit 1; }
 
 echo "Uruchamiam ollama serve w tle (log: .ollama.log)"
