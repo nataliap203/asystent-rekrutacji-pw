@@ -17,8 +17,10 @@ class Chunking(BaseModel):
 
     Attributes:
         tokenizer: Hugging Face tokenizer of the embedding model, used to count tokens.
-        chunk_tokens: Maximum tokens in a chunk (PDF and MD; the MD heading prefix is extra).
-        overlap_tokens: Tokens shared by consecutive chunks of one text.
+        chunk_tokens: Maximum tokens in an MD chunk (the heading prefix is extra).
+        overlap_tokens: Tokens shared by consecutive MD chunks of one text.
+        pdf_chunk_tokens: Maximum tokens in a PDF chunk, made of whole paragraphs and table
+            rows without overlap (the title prefix is extra).
         md_whole_file_tokens: An MD file up to this many tokens is a single parent.
         md_parent_heading_level: In longer MD files, headings down to this level start a
             new parent (3 = `###`).
@@ -30,6 +32,7 @@ class Chunking(BaseModel):
     tokenizer: str = "Qwen/Qwen3-Embedding-0.6B"
     chunk_tokens: int = Field(512, gt=0)
     overlap_tokens: int = Field(75, ge=0)
+    pdf_chunk_tokens: int = Field(256, gt=0)
     md_whole_file_tokens: int = Field(1500, gt=0)
     md_parent_heading_level: int = Field(3, ge=1, le=6)
     csv_parent_tokens: int = Field(512, gt=0)
