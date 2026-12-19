@@ -371,9 +371,7 @@ class Wynik:
 def load_data(directory: Path = TOOLS_DIR) -> tuple[Kierunek, ...]:
     """Reads `wagi.csv` and `technik.csv` into majors with their technician professions.
 
-    A technician row is assigned to the major of the same form whose name matches after removing
-    the parenthesis ("(PW Filia w Płocku)" means Płock, any other or none means Warszawa unless
-    only Płock has that major).
+    A technician row belongs to the major with the same form, place and name in `wagi.csv`.
 
     Args:
         directory: Directory with both files.
@@ -400,7 +398,12 @@ def load_data(directory: Path = TOOLS_DIR) -> tuple[Kierunek, ...]:
     professions: dict[tuple[str, str, str], list[Zawod]] = {key: [] for key in majors}
     with (directory / "technik.csv").open(encoding="utf-8", newline="") as file:
         for row in csv.DictReader(file):
-            key = _technik_major_key(row["forma"], row["kierunek"], majors)
+            key = (row["forma"], row["miejsce"], _norm(row["kierunek"]))
+            if key not in professions:
+                raise ValueError(
+                    f"technik.csv: brak kierunku '{row['kierunek']}' "
+                    f"({row['forma']}, {row['miejsce']}) w wagi.csv"
+                )
             professions[key].append(
                 Zawod(row["zawod"], row["symbol"], float(row["waga"]), row["zrodlo"])
             )
@@ -439,7 +442,7 @@ def find_major(
             the candidates) or not found (`opcje` lists similar names).
     """
     majors = default_data() if dane is None else dane
-    forms = _normalize_filter(forma, FORMS, "formę")
+    forms = _normalize_filter(forma, FORMS, "forma")
     places = _normalize_filter(miejsce, PLACES, "miejsce")
 
     wanted = _norm(nazwa)
@@ -601,15 +604,3 @@ def _find_profession(major: Kierunek, profession: str) -> Zawod:
         f"Dostępne zawody: {', '.join(names)}.",
         names,
     )
-
-
-def _technik_major_key(
-    forma: str, kierunek: str, majors: Mapping[tuple[str, str, str], Kierunek]
-) -> tuple[str, str, str]:
-    """Maps a `technik.csv` major name to the key of its `wagi.csv` row."""
-    base = _norm(re.sub(r"\(.*?\)", "", kierunek))
-    places = ["Płock"] if "płocku" in kierunek.casefold() else ["Warszawa", "Płock"]
-    for place in places:
-        if (forma, place, base) in majors:
-            return (forma, place, base)
-    raise ValueError(f"technik.csv: brak kierunku '{kierunek}' ({forma}) w wagi.csv")

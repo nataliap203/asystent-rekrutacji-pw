@@ -484,7 +484,7 @@ def test_architecture_is_not_found():
 
 
 def test_unknown_form_and_place():
-    with pytest.raises(KwalifikacjaError, match="formę"):
+    with pytest.raises(KwalifikacjaError, match="Nieznana forma"):
         find_major("Informatyka", "zaoczne")
     with pytest.raises(KwalifikacjaError, match="miejsce"):
         find_major("Informatyka", STAC, "Kraków")
