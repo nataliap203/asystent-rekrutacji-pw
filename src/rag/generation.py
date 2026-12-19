@@ -9,7 +9,8 @@ reranking) can be inserted between the question and the prompt without changing 
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Any
 
 import google.auth
 from google.auth.transport.requests import Request
@@ -61,10 +62,21 @@ def format_context(documents: list[Document]) -> str:
     Returns:
         Blocks `"[n] (label)\\ntext"` separated by blank lines.
     """
-    return "\n\n".join(
-        f"[{number}] ({Reference.from_dict(doc.metadata['reference']).label})\n{doc.page_content}"
-        for number, doc in enumerate(documents, start=1)
-    )
+    return "\n\n".join(format_source(number, doc) for number, doc in enumerate(documents, start=1))
+
+
+def format_source(number: int, document: Document) -> str:
+    r"""Formats one parent as a numbered source with its citation label.
+
+    Args:
+        number: Source number the model cites as `[number]`.
+        document: A parent with `reference` in metadata.
+
+    Returns:
+        `"[n] (label)\\ntext"`.
+    """
+    label = Reference.from_dict(document.metadata["reference"]).label
+    return f"[{number}] ({label})\n{document.page_content}"
 
 
 def cited_numbers(text: str, n_sources: int) -> list[int]:
@@ -89,11 +101,13 @@ class RagAnswer:
         question: The user's question.
         answer: Text of the answer with `[n]` markers.
         documents: All parents given to the model; `[n]` refers to `documents[n - 1]`.
+        tool_calls: Tool calls of an agent run (`name` and `args`); empty for the plain chain.
     """
 
     question: str
     answer: str
     documents: list[Document]
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def citations(self) -> list[int]:

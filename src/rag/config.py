@@ -83,6 +83,10 @@ class Settings(BaseSettings):
             changing it needs a re-ingest.
         rewrite_queries: Search queries the LLM writes from the question, searched besides
             the question itself and fused with RRF; 0 turns query rewriting off.
+        recursion_limit: Maximum LangGraph supersteps of one agent run (a tool call takes ~2).
+        search_limit: Maximum document searches in one agent turn (other tools are not
+            counted); further searches are refused with a message and the model answers from
+            what it has found.
         chunking: Splitting into parents and chunks.
     """
 
@@ -116,6 +120,8 @@ class Settings(BaseSettings):
     rerank_batch_size: int = Field(1, gt=0)
     bm25_avg_len: float = Field(256.0, gt=0)
     rewrite_queries: int = Field(0, ge=0)
+    recursion_limit: int = Field(25, gt=0)
+    search_limit: int = Field(8, gt=0)
     chunking: Chunking = Chunking()
 
     @model_validator(mode="after")

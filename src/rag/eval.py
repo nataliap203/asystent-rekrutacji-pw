@@ -358,13 +358,14 @@ def evaluate(
             start = time.perf_counter()
             try:
                 result = chain.invoke(item.question)
-            except OpenAIError as err:
+            except (OpenAIError, RuntimeError) as err:  # RuntimeError: agent out of steps
                 row["error"] = f"{type(err).__name__}: {err}"
             else:
                 context = result.documents
                 row |= {
                     "answer": result.answer,
                     "citations": result.citations,
+                    "tool_calls": result.tool_calls,
                     "latency_s": round(time.perf_counter() - start, 2),
                     **generation_metrics(result, item, resolved),
                 }
