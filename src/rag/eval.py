@@ -29,13 +29,12 @@ import json
 import re
 import statistics
 import time
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any, Literal
 
 from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
-from langchain_core.runnables import Runnable
 from openai import OpenAIError
 from pydantic import BaseModel, ConfigDict
 from tokenizers import Tokenizer
@@ -324,21 +323,22 @@ def evaluate(
     retriever: BaseRetriever,
     tokenizer: Tokenizer,
     top_k: int,
-    chain: Runnable[str, RagAnswer] | None = None,
+    answerer: Callable[[str], RagAnswer] | None = None,
 ) -> dict[str, Any]:
     """Runs the questions and computes all metrics.
 
-    With `chain`, the context is what the model actually received. A failed LLM call does not
+    With `answerer`, the context is what the model actually received. A failed LLM call does not
     stop the run: the row gets `error` and only retrieval metrics.
 
     Args:
         items: Questions (may be wrapped in a progress bar).
         resolved: Result of `resolve_sources`.
-        retriever: Retriever returning up to `top_k` parents; with `chain` used only after a
+        retriever: Retriever returning up to `top_k` parents; with `answerer` used only after a
             failed LLM call.
         tokenizer: Tokenizer for `ctx_tokens`.
         top_k: Number of parents in the context.
-        chain: Result of `build_chain` with the same retriever; None evaluates retrieval only.
+        answerer: Question -> `RagAnswer` over the same retriever (the chain's `invoke` or the
+            agent's `answer`); None evaluates retrieval only.
 
     Returns:
         `rows` (one per question), `summary`, `by_expected` and `by_category`.
@@ -354,10 +354,10 @@ def evaluate(
         }
         rows.append(row)
         context: list[Document] | None = None
-        if chain is not None:
+        if answerer is not None:
             start = time.perf_counter()
             try:
-                result = chain.invoke(item.question)
+                result = answerer(item.question)
             except (OpenAIError, RuntimeError) as err:  # RuntimeError: agent out of steps
                 row["error"] = f"{type(err).__name__}: {err}"
             else:
@@ -373,9 +373,9 @@ def evaluate(
             try:
                 context = retriever.invoke(item.question)
             except OpenAIError:  # the embedding endpoint
-                if chain is None:
+                if answerer is None:
                     raise
-                continue  # the row already has the error from the chain
+                continue  # the row already has the error from the answerer
         row["retrieved"] = [Reference.from_dict(doc.metadata["reference"]).label for doc in context]
         row["ctx_tokens"] = sum(count_tokens(doc.page_content, tokenizer) for doc in context)
         row |= retrieval_metrics(context, item, resolved, top_k)

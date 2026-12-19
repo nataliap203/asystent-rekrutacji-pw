@@ -8,8 +8,8 @@ conversation thread and the answer can cite any of them.
 
 import operator
 import uuid
-from collections.abc import Sequence
-from typing import Annotated
+from collections.abc import Mapping, Sequence
+from typing import Annotated, Any
 
 from langchain.agents import AgentState, create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware
@@ -18,9 +18,10 @@ from langchain_core.documents import Document
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.retrievers import BaseRetriever
-from langchain_core.runnables import Runnable, RunnableConfig, RunnableLambda
+from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.errors import GraphRecursionError
+from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
 
 from rag.config import Settings
@@ -129,15 +130,11 @@ def build_agent(
     llm: BaseChatModel,
     checkpointer: BaseCheckpointSaver | None = None,
     extra_tools: Sequence[BaseTool] = (),
-) -> Runnable[str, RagAnswer]:
-    """Builds the agent as a runnable with the same contract as `build_chain`.
-
-    Each call is one user turn. With a checkpointer, pass `thread_id` in
-    `config["configurable"]` to continue a conversation; without one, every call starts a new
-    thread (the evaluation asks each question in isolation).
+) -> CompiledStateGraph:
+    """Builds the agent graph; call it through `answer`, or stream it with `agent.stream`.
 
     Args:
-        settings: Application settings (`search_limit`,`recursion_limit`).
+        settings: Application settings (`search_limit`).
         retriever: Retriever behind the search tool.
         llm: Chat model that supports tool calling.
         checkpointer: Stores the conversation threads; None disables memory.
@@ -145,11 +142,9 @@ def build_agent(
             `number_sources`.
 
     Returns:
-        A runnable taking the question and returning a `RagAnswer`; `documents` are all
-        sources of the thread and `tool_calls` those of this turn. It raises `RuntimeError`
-        if the agent does not finish within `recursion_limit`.
+        The compiled graph, whose state is `SourcesState`.
     """
-    graph = create_agent(
+    return create_agent(
         llm,
         [build_search_tool(retriever), *extra_tools],
         system_prompt=AGENT_PROMPT,
@@ -162,31 +157,67 @@ def build_agent(
         checkpointer=checkpointer,
     )
 
-    def run(question: str, config: RunnableConfig) -> RagAnswer:
-        run_config: RunnableConfig = {
-            **config,
-            "configurable": {"thread_id": str(uuid.uuid4()), **config.get("configurable", {})},
-            "recursion_limit": settings.recursion_limit,
-        }
-        try:
-            state = graph.invoke({"messages": [HumanMessage(question)]}, run_config)
-        except GraphRecursionError as err:
-            raise RuntimeError(
-                f"Agent nie zakończył pracy w {settings.recursion_limit} krokach"
-            ) from err
 
-        messages = state["messages"]
-        turn = messages[max(i for i, m in enumerate(messages) if isinstance(m, HumanMessage)) :]
-        return RagAnswer(
-            question=question,
-            answer=turn[-1].text,
-            documents=state.get("documents", []),
-            tool_calls=[
-                {"name": call["name"], "args": call["args"]}
-                for m in turn
-                if isinstance(m, AIMessage)
-                for call in m.tool_calls
-            ],
-        )
+def to_answer(question: str, state: Mapping[str, Any]) -> RagAnswer:
+    """Builds the `RagAnswer` of the last turn from the final state of the agent.
 
-    return RunnableLambda(run).with_config(run_name="rag_agent")
+    Args:
+        question: The question of this turn.
+        state: Final `SourcesState` of the run.
+
+    Returns:
+        The answer with all sources of the thread in `documents` and the tool calls of this
+        turn only in `tool_calls`.
+    """
+    messages = state["messages"]
+    turn = messages[max(i for i, m in enumerate(messages) if isinstance(m, HumanMessage)) :]
+    return RagAnswer(
+        question=question,
+        answer=turn[-1].text,
+        documents=state.get("documents", []),
+        tool_calls=[
+            {"name": call["name"], "args": call["args"]}
+            for m in turn
+            if isinstance(m, AIMessage)
+            for call in m.tool_calls
+        ],
+    )
+
+
+def answer(
+    agent: CompiledStateGraph,
+    settings: Settings,
+    question: str,
+    config: RunnableConfig | None = None,
+) -> RagAnswer:
+    """Runs one user turn of the agent.
+
+    With a checkpointer, pass `thread_id` in `config["configurable"]` to continue a
+    conversation; without it every call starts a new thread (the evaluation asks each question
+    in isolation).
+
+    Args:
+        agent: Graph from `build_agent`.
+        settings: Application settings (`recursion_limit`).
+        question: The user's question.
+        config: Extra run config, e.g. `{"configurable": {"thread_id": ...}}`.
+
+    Returns:
+        The answer; see `to_answer`.
+
+    Raises:
+        RuntimeError: If the agent does not finish within `recursion_limit`.
+    """
+    config = config or {}
+    run_config: RunnableConfig = {
+        **config,
+        "configurable": {"thread_id": str(uuid.uuid4()), **config.get("configurable", {})},
+        "recursion_limit": settings.recursion_limit,
+    }
+    try:
+        state = agent.invoke({"messages": [HumanMessage(question)]}, run_config)
+    except GraphRecursionError as err:
+        raise RuntimeError(
+            f"Agent nie zakończył pracy w {settings.recursion_limit} krokach"
+        ) from err
+    return to_answer(question, state)

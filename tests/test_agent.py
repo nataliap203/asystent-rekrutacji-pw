@@ -8,7 +8,8 @@ from langchain_core.retrievers import BaseRetriever
 from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import Field
 
-from rag.agent import build_agent, number_sources
+from rag.agent import answer, build_agent, number_sources
+from rag.eval import GoldItem, evaluate
 from rag.models import Reference
 
 
@@ -66,7 +67,9 @@ def test_sources_are_numbered_across_searches_and_deduplicated(settings):
         AIMessage(content="Rejestracja do 10 lipca [1], opłata 200 zł [3]."),
     )
 
-    result = build_agent(settings, retriever, llm).invoke("Kiedy rejestracja i ile opłata?")
+    agent = build_agent(settings, retriever, llm)
+
+    result = answer(agent, settings, "Kiedy rejestracja i ile opłata?")
 
     assert result.documents == [IRK, DZIEKANAT, OPLATY]
     assert result.citations == [1, 3]
@@ -78,7 +81,7 @@ def test_answer_without_searching_has_no_sources(settings):
     retriever = ScriptedRetriever(results=[])
     llm = _llm(AIMessage(content="Cześć! W czym mogę pomóc?"))
 
-    result = build_agent(settings, retriever, llm).invoke("Cześć")
+    result = answer(build_agent(settings, retriever, llm), settings, "Cześć")
 
     assert result.documents == []
     assert result.tool_calls == []
@@ -96,9 +99,9 @@ def test_thread_memory_is_shared_within_a_thread_only(settings):
     agent = build_agent(settings, retriever, llm, checkpointer=InMemorySaver())
     thread = {"configurable": {"thread_id": "t1"}}
 
-    first = agent.invoke("Kiedy rejestracja?", thread)
-    second = agent.invoke("A dla studiów II stopnia?", thread)
-    other = agent.invoke("Cokolwiek", {"configurable": {"thread_id": "t2"}})
+    first = answer(agent, settings, "Kiedy rejestracja?", thread)
+    second = answer(agent, settings, "A dla studiów II stopnia?", thread)
+    other = answer(agent, settings, "Cokolwiek", {"configurable": {"thread_id": "t2"}})
 
     assert first.citations == [1]
     # The turn did not search, the source is still there.
@@ -116,9 +119,9 @@ def test_search_limit_blocks_extra_searches_and_the_agent_still_answers(settings
         _search("c", "3"),
         AIMessage(content="Rejestracja do 10 lipca [1]."),
     )
-    agent = build_agent(settings.model_copy(update={"search_limit": 2}), retriever, llm)
+    limited = settings.model_copy(update={"search_limit": 2})
 
-    result = agent.invoke("pytanie")
+    result = answer(build_agent(limited, retriever, llm), limited, "pytanie")
 
     assert retriever.calls == ["a", "b"]  # the third search was refused
     assert result.citations == [1]
@@ -127,7 +130,27 @@ def test_search_limit_blocks_extra_searches_and_the_agent_still_answers(settings
 def test_running_out_of_steps_is_an_error(settings):
     retriever = ScriptedRetriever(results=[[IRK]] * 20)
     llm = _llm(*[_search("q", str(i)) for i in range(20)])
-    agent = build_agent(settings.model_copy(update={"recursion_limit": 4}), retriever, llm)
+    short = settings.model_copy(update={"recursion_limit": 4})
 
     with pytest.raises(RuntimeError, match="4 krokach"):
-        agent.invoke("pytanie")
+        answer(build_agent(short, retriever, llm), short, "pytanie")
+
+
+def test_agent_runs_through_evaluate(settings, tokenizer):
+    retriever = ScriptedRetriever(results=[[IRK]] * 2)
+    llm = _llm(_search("rejestracja", "1"), AIMessage(content="Do 10 lipca [1]."))
+    agent = build_agent(settings, retriever, llm)
+    item = GoldItem(id="q1", question="Kiedy rejestracja?", answer="10 lipca", source_ids=[])
+
+    def answerer(question: str):
+        return answer(agent, settings, question)
+
+    results = evaluate([item], {}, retriever, tokenizer, top_k=5, answerer=answerer)
+
+    row = results["rows"][0]
+    assert "error" not in row
+    assert row["citations"] == [1]
+    assert row["tool_calls"] == [
+        {"name": "szukaj_w_dokumentach", "args": {"zapytanie": "rejestracja"}}
+    ]
+    assert row["retrieved"] == ["Studia.pdf, s. 3"]

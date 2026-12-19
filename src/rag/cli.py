@@ -3,6 +3,7 @@
 import argparse
 import logging
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -15,7 +16,6 @@ from rag.config import get_settings
 if TYPE_CHECKING:
     from langchain_core.language_models import BaseChatModel
     from langchain_core.retrievers import BaseRetriever
-    from langchain_core.runnables import Runnable
 
     from rag.config import Settings
     from rag.generation import RagAnswer
@@ -268,9 +268,9 @@ def cmd_ask(args: argparse.Namespace) -> None:
     settings = get_settings()
     llm = build_llm(settings)
     retriever = with_rewriting(build_retriever(args), llm, rewrite_count(args))
-    chain = build_answerer(settings, retriever, llm, agent=args.agent)
+    answerer = build_answerer(settings, retriever, llm, agent=args.agent)
     for question in args.questions:
-        result = chain.invoke(question)
+        result = answerer(question)
         console.rule(escape(question))
         console.print(escape(result.answer), highlight=False)
         console.print()
@@ -295,7 +295,7 @@ def cmd_ask(args: argparse.Namespace) -> None:
 
 def build_answerer(
     settings: Settings, retriever: BaseRetriever, llm: BaseChatModel, agent: bool
-) -> Runnable[str, RagAnswer]:
+) -> Callable[[str], RagAnswer]:
     """Builds the plain RAG chain, or the agent.
 
     Args:
@@ -305,15 +305,16 @@ def build_answerer(
         agent: Build the agent (no memory between questions) instead of the chain.
 
     Returns:
-        A runnable taking the question and returning a `RagAnswer`.
+        A function taking the question and returning a `RagAnswer`.
     """
     if agent:
-        from rag.agent import build_agent
+        from rag.agent import answer, build_agent
 
-        return build_agent(settings, retriever, llm)
+        graph = build_agent(settings, retriever, llm)
+        return lambda question: answer(graph, settings, question)
     from rag.generation import build_chain
 
-    return build_chain(retriever, llm)
+    return build_chain(retriever, llm).invoke
 
 
 def cmd_eval(args: argparse.Namespace) -> None:
@@ -350,7 +351,7 @@ def cmd_eval(args: argparse.Namespace) -> None:
         retriever,
         load_tokenizer(settings.chunking.tokenizer),
         top_k=base.k,
-        chain=build_answerer(settings, retriever, llm, agent=args.agent)
+        answerer=build_answerer(settings, retriever, llm, agent=args.agent)
         if args.generate and llm is not None
         else None,
     )

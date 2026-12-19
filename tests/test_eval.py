@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 from langchain_core.documents import Document
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
-from langchain_core.runnables import RunnableLambda
 from openai import OpenAIError
 from qdrant_client import QdrantClient
 
@@ -322,7 +321,7 @@ def test_run_with_generation_is_saved_without_keys(
 ):
     answers = ["Próg to 150 [1].", "Zobacz https://pw.pl/S [1].", "Nie odpowiadam na to."]
     chain = build_chain(retriever, FakeListChatModel(responses=answers))
-    results = evaluate(ITEMS, resolved, retriever, tokenizer, top_k=2, chain=chain)
+    results = evaluate(ITEMS, resolved, retriever, tokenizer, top_k=2, answerer=chain.invoke)
 
     assert [row["refusal_ok"] for row in results["rows"]] == [True, True, True]
     assert results["summary"]["citation_hit"] == 1.0
@@ -346,9 +345,7 @@ def test_llm_error_keeps_retrieval_metrics(retriever, resolved, tokenizer):
             raise OpenAIError("timeout")
         return chain.invoke(question)
 
-    results = evaluate(
-        ITEMS, resolved, retriever, tokenizer, top_k=2, chain=RunnableLambda(fail_on_second)
-    )
+    results = evaluate(ITEMS, resolved, retriever, tokenizer, top_k=2, answerer=fail_on_second)
 
     failed = results["rows"][1]
     assert "timeout" in failed["error"]
