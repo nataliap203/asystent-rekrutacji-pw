@@ -5,8 +5,15 @@ items 1-10 ("Przeliczanie ocen maturalnych na punkty P"). Item 11 ("ustala Pełn
 scope. Error messages are in Polish because the agent shows them to the user.
 """
 
+import csv
+import difflib
 import math
-from collections.abc import Sequence
+import re
+import unicodedata
+from collections.abc import Collection, Mapping, Sequence
+from dataclasses import dataclass, replace
+from functools import cache
+from pathlib import Path
 from typing import Literal
 
 System = Literal[
@@ -266,3 +273,343 @@ def _ireland_points(grade: float | str | None) -> float:
         raise ValueError(f"Nieznana ocena '{text}'. Dostępne: H1-H8, O1-O7.")
     base = _lookup(_IRELAND, number, "ocena", "H1-H8, O1-O7")
     return base * BASIC_LEVEL_FACTOR if letter == "O" else float(base)
+
+
+# --- Qualification points (PK) -------------------------------------------------------------
+
+TOOLS_DIR = Path(__file__).resolve().parents[2] / "data" / "tools"
+"""Directory with `wagi.csv` and `technik.csv` (checked against the admission PDFs)."""
+
+CHOICE_SUBJECTS = ("FIZ", "CHEM", "INF", "BIOL", "GEO", "WOS", "JP", "HIS")
+"""Subjects that can be the "przedmiot do wyboru" in `wagi.csv`."""
+
+SUBJECTS = ("MAT", *CHOICE_SUBJECTS, "JO")
+"""All subject codes accepted in the results."""
+
+FORMS = ("stacjonarne", "niestacjonarne")
+PLACES = ("Warszawa", "Płock")
+
+
+class KwalifikacjaError(ValueError):
+    """The score cannot be computed; the (Polish) message says what to fix.
+
+    Attributes:
+        opcje: Options to choose from (e.g. ambiguous majors as `"Budownictwo (stacjonarne,
+            Warszawa)"` or close names), empty when there are none.
+    """
+
+    def __init__(self, message: str, opcje: Sequence[str] = ()):
+        """Creates the error.
+
+        Args:
+            message: Polish explanation shown to the user.
+            opcje: Options to choose from, if any.
+        """
+        super().__init__(message)
+        self.opcje = tuple(opcje)
+
+
+@dataclass(frozen=True)
+class Zawod:
+    """A technician profession accepted for a major, with its weight W."""
+
+    nazwa: str
+    symbol: str
+    waga: float
+    zrodlo: str
+
+
+@dataclass(frozen=True)
+class Kierunek:
+    """A major (one row of `wagi.csv`) with its technician professions."""
+
+    forma: str
+    miejsce: str
+    nazwa: str
+    wagi: dict[str, float]
+    zrodlo: str
+    zawody: tuple[Zawod, ...] = ()
+
+    @property
+    def etykieta(self) -> str:
+        """Human-readable name with form and place, e.g. `Budownictwo (stacjonarne, Płock)`."""
+        return f"{self.nazwa} ({self.forma}, {self.miejsce})"
+
+
+@dataclass(frozen=True)
+class Skladnik:
+    """One term of the PK formula: `punkty = p * w`."""
+
+    nazwa: str
+    p: float
+    w: float
+    punkty: float
+
+
+@dataclass(frozen=True)
+class Wynik:
+    """Result of `kwalifikacja`.
+
+    Attributes:
+        pk: Qualification points.
+        kierunek: The matched major.
+        skladniki: The three terms: mathematics, the best choice (subject or technician
+            diploma) and foreign language.
+        wybrany: The chosen term: a subject code (e.g. `FIZ`) or `technik: <zawód>`.
+        zrodlo: Source page ids: the weights page and, if a diploma was chosen, its page.
+        pominiete: Given choice subjects that have no weight on this major.
+    """
+
+    pk: float
+    kierunek: Kierunek
+    skladniki: tuple[Skladnik, ...]
+    wybrany: str
+    zrodlo: tuple[str, ...]
+    pominiete: tuple[str, ...] = ()
+
+
+def load_data(directory: Path = TOOLS_DIR) -> tuple[Kierunek, ...]:
+    """Reads `wagi.csv` and `technik.csv` into majors with their technician professions.
+
+    A technician row is assigned to the major of the same form whose name matches after removing
+    the parenthesis ("(PW Filia w Płocku)" means Płock, any other or none means Warszawa unless
+    only Płock has that major).
+
+    Args:
+        directory: Directory with both files.
+
+    Returns:
+        All majors, in file order.
+
+    Raises:
+        ValueError: If a technician row matches no major (the data files disagree).
+    """
+    majors: dict[tuple[str, str, str], Kierunek] = {}
+    with (directory / "wagi.csv").open(encoding="utf-8", newline="") as file:
+        for row in csv.DictReader(file):
+            wagi = {code: float(row[code]) for code in SUBJECTS if row[code]}
+            major = Kierunek(
+                forma=row["forma"],
+                miejsce=row["miejsce"],
+                nazwa=row["kierunek"],
+                wagi=wagi,
+                zrodlo=row["zrodlo"],
+            )
+            majors[(major.forma, major.miejsce, _norm(major.nazwa))] = major
+
+    professions: dict[tuple[str, str, str], list[Zawod]] = {key: [] for key in majors}
+    with (directory / "technik.csv").open(encoding="utf-8", newline="") as file:
+        for row in csv.DictReader(file):
+            key = _technik_major_key(row["forma"], row["kierunek"], majors)
+            professions[key].append(
+                Zawod(row["zawod"], row["symbol"], float(row["waga"]), row["zrodlo"])
+            )
+    return tuple(replace(major, zawody=tuple(professions[key])) for key, major in majors.items())
+
+
+@cache
+def default_data() -> tuple[Kierunek, ...]:
+    """Loads the data from `TOOLS_DIR` once."""
+    return load_data()
+
+
+def find_major(
+    nazwa: str,
+    forma: str | None = None,
+    miejsce: str | None = None,
+    dane: Sequence[Kierunek] | None = None,
+) -> Kierunek:
+    """Finds exactly one major by name, form and place.
+
+    The name (Polish or English, both are rows of `wagi.csv`) is compared case-, space- and
+    diacritic-insensitively. It never guesses: several matches or none raise an error listing the
+    options.
+
+    Args:
+        nazwa: Major name, Polish or English.
+        forma: `"stacjonarne"` or `"niestacjonarne"`; omit to allow both.
+        miejsce: `"Warszawa"` or `"Płock"`; omit to allow both.
+        dane: Majors to search; default: the data in `TOOLS_DIR`.
+
+    Returns:
+        The only major that matches.
+
+    Raises:
+        KwalifikacjaError: If the form or place is unknown, the major is ambiguous (`opcje` lists
+            the candidates) or not found (`opcje` lists similar names).
+    """
+    majors = default_data() if dane is None else dane
+    forms = _normalize_filter(forma, FORMS, "formę")
+    places = _normalize_filter(miejsce, PLACES, "miejsce")
+
+    wanted = _norm(nazwa)
+    named = [m for m in majors if _norm(m.nazwa) == wanted]
+    matches = [
+        m
+        for m in named
+        if (forms is None or m.forma == forms) and (places is None or m.miejsce == places)
+    ]
+    if len(matches) == 1:
+        return matches[0]
+    if len(matches) > 1:
+        raise KwalifikacjaError(
+            f"Kierunek '{nazwa}' jest niejednoznaczny. Podaj formę studiów i miejsce.",
+            [m.etykieta for m in matches],
+        )
+    if named:
+        raise KwalifikacjaError(
+            f"Kierunek '{nazwa}' nie jest dostępny w podanej formie lub miejscu.",
+            [m.etykieta for m in named],
+        )
+    labels = {_norm(m.nazwa): m.nazwa for m in majors}
+    close = difflib.get_close_matches(wanted, list(labels), n=5, cutoff=0.6)
+    similar = [labels[name] for name in close]
+    hint = f" Podobne nazwy: {', '.join(similar)}." if similar else ""
+    raise KwalifikacjaError(f"Nie znaleziono kierunku '{nazwa}'.{hint}", similar)
+
+
+def kwalifikacja(
+    kierunek: str,
+    forma: str | None,
+    miejsce: str | None,
+    wyniki: Mapping[str, float],
+    technik: tuple[str, float] | None = None,
+    konkurs: Collection[str] = (),
+    *,
+    dane: Sequence[Kierunek] | None = None,
+) -> Wynik:
+    """Computes PK = Pmat*Wmat + Pwyb*W + Pjo*Wjo for one major.
+
+    Pwyb*W is the best product over the choice subjects given in `wyniki` that have a weight on
+    this major and over the technician diploma (rule: "uwzględnia się przedmiot, który da
+    najwyższą wartość PK"). Ties go to the first subject in `CHOICE_SUBJECTS` order, then the
+    diploma.
+
+    Args:
+        kierunek: Major name (see `find_major`).
+        forma: `"stacjonarne"` or `"niestacjonarne"`; `None` if not given.
+        miejsce: `"Warszawa"` or `"Płock"`; `None` if not given.
+        wyniki: Points P (0-100, already converted with `points`) by subject code, e.g.
+            `{"MAT": 80, "FIZ": 60, "JO": 70}`.
+        technik: Optional `(profession name or 6-digit symbol, Pwyb)` of a technician diploma;
+            Pwyb comes from `technik_points`.
+        konkurs: Subject codes for which the candidate is a laureate/finalist of a qualifying
+            competition: P = 100 for them regardless of `wyniki`.
+        dane: Majors to use; default: the data in `TOOLS_DIR`.
+
+    Returns:
+        PK with the breakdown, the chosen term and the source pages.
+
+    Raises:
+        KwalifikacjaError: If the major is not found or ambiguous, a subject code or value is
+            invalid, mathematics or the foreign language is missing, no given choice subject has
+            a weight on the major, or the profession is not accepted on it.
+    """
+    major = find_major(kierunek, forma, miejsce, dane)
+    given = _subject_points(wyniki, konkurs)
+    for code, label in (("MAT", "matematyki"), ("JO", "języka obcego")):
+        if code not in given:
+            raise KwalifikacjaError(f"Brak wyniku z {label} ({code}), a jest on wymagany.")
+
+    options = [
+        Skladnik(code, given[code], major.wagi[code], given[code] * major.wagi[code])
+        for code in CHOICE_SUBJECTS
+        if code in given and code in major.wagi
+    ]
+    skipped = tuple(c for c in CHOICE_SUBJECTS if c in given and c not in major.wagi)
+    sources = [major.zrodlo]
+    diploma_source = None
+    if technik is not None:
+        profession = _find_profession(major, technik[0])
+        pwyb = _percent(technik[1], "wynik z dyplomu technika")
+        options.append(
+            Skladnik(f"technik: {profession.nazwa}", pwyb, profession.waga, pwyb * profession.waga)
+        )
+        diploma_source = profession.zrodlo
+    if not options:
+        available = ", ".join(
+            f"{c} ({major.wagi[c]:.2f})" for c in CHOICE_SUBJECTS if c in major.wagi
+        )
+        raise KwalifikacjaError(
+            f"Brak przedmiotu do wyboru: na kierunku {major.etykieta} liczą się {available}. "
+            "Podaj wynik z jednego z nich."
+        )
+
+    best = max(options, key=lambda option: option.punkty)
+    if best.nazwa.startswith("technik:") and diploma_source:
+        sources.append(diploma_source)
+    mat = Skladnik("MAT", given["MAT"], major.wagi["MAT"], given["MAT"] * major.wagi["MAT"])
+    jo = Skladnik("JO", given["JO"], major.wagi["JO"], given["JO"] * major.wagi["JO"])
+    return Wynik(
+        pk=round(mat.punkty + best.punkty + jo.punkty, 6),
+        kierunek=major,
+        skladniki=(mat, best, jo),
+        wybrany=best.nazwa,
+        zrodlo=tuple(sources),
+        pominiete=skipped,
+    )
+
+
+def _norm(text: str) -> str:
+    """Normalizes a name for comparison: case, diacritics, punctuation and spaces."""
+    text = text.casefold().replace("ł", "l")
+    text = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", text).split())
+
+
+def _normalize_filter(value: str | None, allowed: tuple[str, ...], what: str) -> str | None:
+    """Maps a user-given form or place to its canonical spelling."""
+    if value is None or not value.strip():
+        return None
+    for option in allowed:
+        if _norm(option) == _norm(value):
+            return option
+    raise KwalifikacjaError(f"Nieznana {what} '{value}'. Dostępne: {', '.join(allowed)}.")
+
+
+def _subject_points(wyniki: Mapping[str, float], konkurs: Collection[str]) -> dict[str, float]:
+    """Validates results and applies competitions (P = 100)."""
+    given: dict[str, float] = {}
+    for code, value in wyniki.items():
+        name = code.strip().upper()
+        if name not in SUBJECTS:
+            raise KwalifikacjaError(
+                f"Nieznany przedmiot '{code}'. Dostępne: {', '.join(SUBJECTS)}."
+            )
+        given[name] = _percent(value, f"P z {name}")
+    for code in konkurs:
+        name = code.strip().upper()
+        if name not in SUBJECTS:
+            raise KwalifikacjaError(
+                f"Nieznany przedmiot '{code}'. Dostępne: {', '.join(SUBJECTS)}."
+            )
+        given[name] = 100.0
+    return given
+
+
+def _find_profession(major: Kierunek, profession: str) -> Zawod:
+    """Finds a technician profession of a major by name or symbol."""
+    wanted = _norm(profession)
+    for zawod in major.zawody:
+        if wanted in (_norm(zawod.nazwa), zawod.symbol):
+            return zawod
+    names = [z.nazwa for z in major.zawody]
+    if not names:
+        raise KwalifikacjaError(f"Na kierunku {major.etykieta} nie liczy się dyplom technika.")
+    raise KwalifikacjaError(
+        f"Zawód '{profession}' nie jest uwzględniany na kierunku {major.etykieta}. "
+        f"Dostępne zawody: {', '.join(names)}.",
+        names,
+    )
+
+
+def _technik_major_key(
+    forma: str, kierunek: str, majors: Mapping[tuple[str, str, str], Kierunek]
+) -> tuple[str, str, str]:
+    """Maps a `technik.csv` major name to the key of its `wagi.csv` row."""
+    base = _norm(re.sub(r"\(.*?\)", "", kierunek))
+    places = ["Płock"] if "płocku" in kierunek.casefold() else ["Warszawa", "Płock"]
+    for place in places:
+        if (forma, place, base) in majors:
+            return (forma, place, base)
+    raise ValueError(f"technik.csv: brak kierunku '{kierunek}' ({forma}) w wagi.csv")
