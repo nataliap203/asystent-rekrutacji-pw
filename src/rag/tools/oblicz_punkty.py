@@ -247,7 +247,7 @@ def build_points_tool(client: QdrantClient, parents_collection: str) -> BaseTool
         if args.technik is not None:  # the diploma rules apply even if it did not win
             page_ids = [*rules_pages(forma, "technik"), *page_ids]
         found = fetch_parents_by_ids(client, parents_collection, list(dict.fromkeys(page_ids)))
-        sources, new = number_sources(runtime.state.get("documents", []), found)
+        sources, new = number_sources(runtime.state.get("documents", []), found, with_text=False)
         text = describe(result)
         if sources:
             text += f"\n\nŹródła reguł i wag (cytuj numery [n]):\n\n{sources}"

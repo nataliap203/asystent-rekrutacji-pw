@@ -76,6 +76,8 @@ def test_threshold_is_returned_with_its_csv_block_as_a_source(settings, progi):
     assert "[1] (Progi.csv, w. " in text
     assert [d.metadata["reference"]["rows"][0] for d in documents] == [1]
     assert "149" in documents[0].page_content
+    # Only the label reaches the model, not the CSV block (its other rows).
+    assert "Budownictwo" not in text
 
 
 def test_a_major_on_two_faculties_returns_both_rows_and_both_blocks(settings, progi):

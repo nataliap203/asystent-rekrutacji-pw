@@ -15,6 +15,7 @@ from langchain_core.messages import ToolMessage
 from langgraph.types import Command
 
 from rag.generation import format_source
+from rag.models import Reference
 
 
 class SourcesState(AgentState):
@@ -46,7 +47,7 @@ def reply(
 
 
 def number_sources(
-    known: Sequence[Document], found: Sequence[Document]
+    known: Sequence[Document], found: Sequence[Document], with_text: bool = True
 ) -> tuple[str, list[Document]]:
     r"""Numbers documents a tool found, continuing the numbering of the thread.
 
@@ -55,10 +56,13 @@ def number_sources(
     Args:
         known: Documents already in the state; `[n]` is `known[n - 1]`.
         found: Documents the tool found, best match first.
+        with_text: Include the document text for the model (search results). Tools that
+            compute an answer set it to False: the model gets only `[n] (label)` to cite, the
+            text stays in the state and out of the model's context.
 
     Returns:
-        The text for the model (`[n] (label)\\ntext` blocks) and the new documents only,
-        which the tool puts in `Command.update["documents"]`.
+        The text for the model (`[n] (label)\\ntext` blocks, or `[n] (label)` lines) and the new
+        documents only, which the tool puts in `Command.update["documents"]`.
     """
     numbers = {doc.id: n for n, doc in enumerate(known, start=1) if doc.id}
     new: list[Document] = []
@@ -70,5 +74,9 @@ def number_sources(
             number = len(known) + len(new)
             if doc.id:
                 numbers[doc.id] = number
-        blocks.append(format_source(number, doc))
-    return "\n\n".join(blocks), new
+        if with_text:
+            blocks.append(format_source(number, doc))
+        else:
+            label = Reference.from_dict(doc.metadata["reference"]).label
+            blocks.append(f"[{number}] ({label})")
+    return ("\n\n" if with_text else "\n").join(blocks), new

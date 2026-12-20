@@ -81,6 +81,8 @@ def test_points_are_computed_and_sources_are_numbered(settings, client):
     assert "PK = 148,75" in text.replace(".", ",")
     assert [d.page_content for d in documents] == ["Wzór na PK.", "Tabela wag."]
     assert "[1] (" in text and "[2] (" in text
+    # The model gets only the labels to cite; the page text stays in the state.
+    assert "Wzór na PK." not in text and "Tabela wag." not in text
 
 
 def test_missing_subject_is_reported_to_the_model(settings, client):

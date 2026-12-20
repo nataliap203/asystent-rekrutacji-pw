@@ -124,7 +124,7 @@ def build_threshold_tool(
             and any(rows_ref[0] <= n <= rows_ref[1] for n in numbers)
         ]
         parents.sort(key=lambda doc: doc.metadata["reference"]["rows"][0])
-        sources, new = number_sources(runtime.state.get("documents", []), parents)
+        sources, new = number_sources(runtime.state.get("documents", []), parents, with_text=False)
 
         lines = [
             "Progi punktowe z rekrutacji 2025/2026 (ostateczny próg punktowy):",
