@@ -9,7 +9,10 @@ from collections.abc import Sequence
 from typing import Annotated
 
 from langchain.agents import AgentState
+from langchain.tools import ToolRuntime
 from langchain_core.documents import Document
+from langchain_core.messages import ToolMessage
+from langgraph.types import Command
 
 from rag.generation import format_source
 
@@ -23,6 +26,23 @@ class SourcesState(AgentState):
     """
 
     documents: Annotated[list[Document], operator.add]
+
+
+def reply(
+    runtime: ToolRuntime[None, SourcesState], text: str, documents: list[Document] | None = None
+) -> Command:
+    """Wraps a tool's answer and its new sources in a state update.
+
+    Args:
+        runtime: The tool's runtime; supplies the id of the tool call.
+        text: Answer for the model.
+        documents: Sources new to the thread (from `number_sources`).
+
+    Returns:
+        The `Command` a tool returns.
+    """
+    message = ToolMessage(text, tool_call_id=runtime.tool_call_id)
+    return Command(update={"documents": documents or [], "messages": [message]})
 
 
 def number_sources(

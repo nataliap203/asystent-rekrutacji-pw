@@ -9,7 +9,6 @@ import csv
 from typing import Literal
 
 from langchain.tools import BaseTool, ToolRuntime, tool
-from langchain_core.messages import ToolMessage
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 from qdrant_client import QdrantClient
@@ -17,7 +16,7 @@ from qdrant_client import QdrantClient
 from rag import calculator
 from rag.calculator import KwalifikacjaError, Wynik
 from rag.store import fetch_parents_by_ids
-from rag.tools.sources import SourcesState, number_sources
+from rag.tools.sources import SourcesState, number_sources, reply
 
 RULES_FILE = calculator.TOOLS_DIR / "zasady.csv"
 """Pages of the admission rules by form and system (`forma, system, opis, zrodlo`)."""
@@ -50,7 +49,9 @@ class Przedmiot(BaseModel):
         None,
         description=(
             "matura i usa: 'rozszerzony' (domyślnie) albo 'podstawowy'; ib: 'HL' albo 'SL'; "
-            "uk: 'A' (domyślnie) albo 'AS'."
+            "uk: 'A' (domyślnie) albo 'AS'. Poziom ustawiaj osobno dla każdego przedmiotu "
+            "i tylko wtedy, gdy kandydat wprost podał go dla tego przedmiotu; w przeciwnym "
+            "razie pomiń to pole (nie przenoś poziomu z jednego przedmiotu na inne)."
         ),
     )
     ustna: float | str | None = Field(
@@ -218,17 +219,28 @@ def build_points_tool(client: QdrantClient, parents_collection: str) -> BaseTool
 
         Zawsze używaj tego narzędzia do liczenia punktów; nigdy nie licz ich samodzielnie.
         Narzędzie samo przelicza wyniki na punkty P, wybiera najkorzystniejszy przedmiot
-        (albo dyplom technika) i zwraca rozpisanie PK wraz ze źródłami [n]. Gdy brakuje danych
-        albo kierunek jest niejednoznaczny, zwraca listę opcji: zapytaj o nie kandydata.
+        (albo dyplom technika) i zwraca rozpisanie PK wraz ze źródłami [n].
+
+        Wywołuj dopiero, gdy kandydat podał kierunek, wyniki z matematyki i języka obcego oraz
+        z przedmiotu do wyboru (albo dyplom technika). Brakujących wyników nie zgaduj ani nie
+        zakładaj: zapytaj kandydata. Forma i miejsce studiów są opcjonalne; pomiń je, jeśli
+        kandydat ich nie podał. Gdy narzędzie zwróci błąd albo listę opcji (np. kilka
+        pasujących kierunków), przekaż je kandydatowi i dopytaj.
+
+        Poziom (`poziom`) ustawiaj tylko przy przedmiocie, dla którego kandydat go podał.
+        Przykład: „matematyka 55%, chemia 42%, angielski podstawowy 91%” to MAT wynik 55
+        (bez poziomu), CHEM wynik 42 (bez poziomu), JO wynik 91 poziom „podstawowy”.
+
+        PK podawaj dokładnie tak, jak je zwróciło narzędzie, razem ze źródłami [n].
         """
         args = ObliczPunktyArgs(**kwargs)
         try:
             result = compute(args)
         except KwalifikacjaError as err:
             options = f" Opcje: {'; '.join(err.opcje)}." if err.opcje else ""
-            return _reply(runtime, f"Błąd: {err}{options}")
+            return reply(runtime, f"Błąd: {err}{options}")
         except ValueError as err:
-            return _reply(runtime, f"Błąd: {err}")
+            return reply(runtime, f"Błąd: {err}")
 
         forma = result.kierunek.forma
         page_ids = [*rules_pages(forma, args.system), *result.zrodlo]
@@ -239,12 +251,6 @@ def build_points_tool(client: QdrantClient, parents_collection: str) -> BaseTool
         text = describe(result)
         if sources:
             text += f"\n\nŹródła reguł i wag (cytuj numery [n]):\n\n{sources}"
-        return _reply(runtime, text, new)
+        return reply(runtime, text, new)
 
     return oblicz_punkty
-
-
-def _reply(runtime: ToolRuntime, text: str, documents: list | None = None) -> Command:
-    """Wraps the tool answer and the new sources in a state update."""
-    message = ToolMessage(text, tool_call_id=runtime.tool_call_id)
-    return Command(update={"documents": documents or [], "messages": [message]})

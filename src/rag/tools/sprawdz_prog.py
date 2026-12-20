@@ -9,7 +9,6 @@ import difflib
 from pathlib import Path
 
 from langchain.tools import BaseTool, ToolRuntime, tool
-from langchain_core.messages import ToolMessage
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 from qdrant_client import QdrantClient
@@ -18,7 +17,7 @@ from rag.calculator import TOOLS_DIR, normalize_name
 from rag.ingestion.loaders.table import read_csv
 from rag.models import Reference
 from rag.store import fetch_source_parents
-from rag.tools.sources import SourcesState, number_sources
+from rag.tools.sources import SourcesState, number_sources, reply
 
 THRESHOLDS_FILE = "Progi_punktowe_PW_2025_2026.csv"
 """Name of the file with the thresholds; it is also the `source` of its parents."""
@@ -99,16 +98,21 @@ def build_threshold_tool(
 
         Używaj do pytań o próg, o to, ile punktów trzeba mieć albo czy wynik kandydata
         wystarczył w poprzedniej rekrutacji. Próg dotyczy POPRZEDNIEJ rekrutacji (2025/2026),
-        nie obecnej. Zwraca wszystkie kierunki zaczynające się od podanej nazwy (np.
-        „Budownictwo” także „Budownictwo (jednolite studia magisterskie)”) i kierunek
-        oferowany na kilku wydziałach daje kilka wierszy: wybierz te, o które pyta kandydat,
-        albo zapytaj, o który chodzi. Gdy nazwa nie pasuje, zwraca podobne nazwy. Wynik porównuj z PK z `oblicz_punkty`.
+        nie obecnej: zawsze to zaznacz w odpowiedzi.
+
+        Zwraca wszystkie kierunki zaczynające się od podanej nazwy (np. „Budownictwo” także
+        „Budownictwo (jednolite studia magisterskie)”). Kierunek oferowany na kilku wydziałach
+        daje kilka wierszy: wybierz te, o które pyta kandydat, albo zapytaj, o który chodzi.
+        Gdy nazwa nie pasuje, zwraca podobne nazwy.
+
+        Aby sprawdzić, czy kandydat się łapie, najpierw policz jego PK w `oblicz_punkty`,
+        a potem porównaj z progiem.
         """
         args = SprawdzProgArgs(**kwargs)
         found, similar = find_rows(args.kierunek, rows)
         if not found:
             hint = f" Podobne nazwy: {', '.join(similar)}." if similar else ""
-            return _reply(
+            return reply(
                 runtime, f"Błąd: nie znaleziono progu dla kierunku '{args.kierunek}'.{hint}"
             )
 
@@ -129,12 +133,6 @@ def build_threshold_tool(
         text = "\n".join(lines)
         if sources:
             text += f"\n\nŹródła (cytuj numery [n]):\n\n{sources}"
-        return _reply(runtime, text, new)
+        return reply(runtime, text, new)
 
     return sprawdz_prog
-
-
-def _reply(runtime: ToolRuntime, text: str, documents: list | None = None) -> Command:
-    """Wraps the tool answer and the new sources in a state update."""
-    message = ToolMessage(text, tool_call_id=runtime.tool_call_id)
-    return Command(update={"documents": documents or [], "messages": [message]})

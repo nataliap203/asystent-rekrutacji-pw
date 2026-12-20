@@ -11,8 +11,11 @@ from qdrant_client import QdrantClient
 
 from rag.agent import answer, build_agent
 from rag.eval import GoldItem, evaluate
-from rag.models import Reference
+from rag.ingestion.loaders.table import load_table
+from rag.models import Parent, Reference
+from rag.store import upsert_parents
 from rag.tools.sources import number_sources
+from rag.tools.sprawdz_prog import THRESHOLDS_FILE
 
 
 def _doc(doc_id: str, text: str, ref: Reference) -> Document:
@@ -156,6 +159,106 @@ def test_agent_runs_through_evaluate(settings, tokenizer):
         {"name": "szukaj_w_dokumentach", "args": {"zapytanie": "rejestracja"}}
     ]
     assert row["retrieved"] == ["Studia.pdf, s. 3"]
+
+
+def test_missing_exam_result_is_an_error_for_the_model_to_ask_about(settings):
+    """The calculator refuses incomplete data; the agent relays it as a question."""
+    call = AIMessage(
+        content="",
+        tool_calls=[
+            {
+                "name": "oblicz_punkty",
+                "args": {
+                    "kierunek": "Elektronika",
+                    "system": "matura",
+                    "przedmioty": [{"kod": "MAT", "wynik": 80}, {"kod": "FIZ", "wynik": 70}],
+                },
+                "id": "1",
+            }
+        ],
+    )
+    llm = _llm(call, AIMessage(content="Podaj wynik z języka obcego."))
+    agent = build_agent(
+        settings,
+        ScriptedRetriever(results=[]),
+        llm,
+        client=QdrantClient(location=":memory:"),
+        parents_collection="docs_parents",
+        checkpointer=InMemorySaver(),
+    )
+    thread = {"configurable": {"thread_id": "t"}}
+
+    result = answer(agent, settings, "Ile mam punktów na Elektronikę? Mat 80, fiz 70", thread)
+
+    tool_message = agent.get_state(thread).values["messages"][-2]
+    assert tool_message.text.startswith("Błąd:")
+    assert [c["name"] for c in result.tool_calls] == ["oblicz_punkty"]
+    assert result.documents == []  # nothing was computed, so no sources
+    assert result.answer == "Podaj wynik z języka obcego."
+
+
+def test_all_tools_share_one_numbering_in_a_thread(settings, tokenizer, chunking, tmp_path):
+    """Search, score and threshold in one turn: `[n]` runs through all of them."""
+    pdf = "Studia stacjonarne I stopnia oraz jednolite studia magisterskie 2026_2027.pdf"
+    path = tmp_path / THRESHOLDS_FILE
+    path.write_text(
+        "Wydział,Kierunek,Ostateczny_prog_punktowy\n"
+        "Wydział Elektroniki i Technik Informacyjnych,Elektronika,149\n",
+        encoding="utf-8",
+    )
+    client = QdrantClient(location=":memory:")
+    client.create_collection("docs_parents", vectors_config={})
+    csv_parents, _ = load_table(path, tokenizer, chunking)
+    pages = {17: "Wzór na PK.", 18: "Przeliczanie ocen.", 20: "Tabela wag."}
+    upsert_parents(
+        client,
+        "docs_parents",
+        [Parent(Reference(pdf, pages=(n,)), n, text) for n, text in pages.items()] + csv_parents,
+    )
+    points = {
+        "kierunek": "Elektronika",
+        "system": "matura",
+        "forma": "stacjonarne",
+        "miejsce": "Warszawa",
+        "przedmioty": [
+            {"kod": "MAT", "wynik": 80},
+            {"kod": "FIZ", "wynik": 60},
+            {"kod": "JO", "wynik": 70, "poziom": "podstawowy"},
+        ],
+    }
+    llm = _llm(
+        _search("termin rejestracji", "1"),
+        AIMessage(content="", tool_calls=[{"name": "oblicz_punkty", "args": points, "id": "2"}]),
+        AIMessage(
+            content="",
+            tool_calls=[{"name": "sprawdz_prog", "args": {"kierunek": "Elektronika"}, "id": "3"}],
+        ),
+        AIMessage(content="Rejestracja do 10 lipca [1]. PK 148,75 [2][3], próg 149 [4]."),
+    )
+    settings = settings.model_copy(update={"data_dir": tmp_path})
+    agent = build_agent(
+        settings,
+        ScriptedRetriever(results=[[IRK]]),
+        llm,
+        client=client,
+        parents_collection="docs_parents",
+    )
+
+    result = answer(agent, settings, "Kiedy rejestracja, ile mam PK i czy wystarczy?")
+
+    assert [c["name"] for c in result.tool_calls] == [
+        "szukaj_w_dokumentach",
+        "oblicz_punkty",
+        "sprawdz_prog",
+    ]
+    assert [d.page_content for d in result.documents[:3]] == [
+        IRK.page_content,
+        "Wzór na PK.",
+        "Tabela wag.",
+    ]
+    assert result.documents[3].metadata["reference"]["source"] == THRESHOLDS_FILE
+    assert result.citations == [1, 2, 3, 4]
+    assert len(result.documents) == 4  # no source was added twice
 
 
 def _tool_names(agent) -> set[str]:
