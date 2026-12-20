@@ -12,19 +12,13 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-import google.auth
-from google.auth.transport.requests import Request
-from langchain_anthropic import ChatAnthropic
 from langchain_core.documents import Document
 from langchain_core.language_models import BaseChatModel
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.runnables import Runnable, RunnableLambda, RunnablePassthrough
-from langchain_openai import ChatOpenAI
-from pydantic import SecretStr
 
-from rag.config import Settings
 from rag.models import Reference
 
 SYSTEM_PROMPT = """\
@@ -133,49 +127,6 @@ class RagAnswer:
     def answered_from_context(self) -> bool:
         """True if the answer cites at least one source; False means a refusal."""
         return bool(self.citations)
-
-
-def build_llm(settings: Settings) -> BaseChatModel:
-    """Creates the chat model client from the settings.
-
-    Args:
-        settings: Application settings (provider, endpoint, key, model, temperature, reasoning
-            effort).
-
-    Returns:
-        A configured `ChatAnthropic` for `LLM_PROVIDER=anthropic`, otherwise `ChatOpenAI`.
-    """
-    if settings.llm_provider == "anthropic":
-        return ChatAnthropic(
-            model_name=settings.llm_model,
-            api_key=SecretStr(settings.llm_api_key),
-            max_retries=settings.max_retries,
-        )
-
-    api_key = settings.llm_api_key
-    if api_key == "gcloud":
-        scopes = ["https://www.googleapis.com/auth/cloud-platform"]
-        if settings.google_application_credentials:
-            # pydantic-settings reads .env without exporting it, so google.auth would not see it.
-            creds, _ = google.auth.load_credentials_from_file(
-                settings.google_application_credentials, scopes=scopes
-            )
-        else:
-            creds, _ = google.auth.default(scopes=scopes)
-        creds.refresh(Request())
-        api_key = creds.token
-
-    return ChatOpenAI(
-        model=settings.llm_model,
-        base_url=settings.llm_base_url,
-        api_key=api_key,
-        temperature=settings.llm_temperature,
-        reasoning_effort=settings.llm_reasoning_effort or None,
-        max_retries=settings.max_retries,
-        # The API is otherwise inferred from the model name; Ollama and Gemini need
-        # Chat Completions.
-        use_responses_api=False,
-    )
 
 
 def build_chain(retriever: BaseRetriever, llm: BaseChatModel) -> Runnable[str, RagAnswer]:

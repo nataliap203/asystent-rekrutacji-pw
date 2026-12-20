@@ -215,7 +215,7 @@ def cmd_search(args: argparse.Namespace) -> None:
         args: Parsed arguments: `questions`, `k`, `collection`, `source`, `mode`, `rewrite`,
             `show_context`.
     """
-    from rag.generation import build_llm
+    from rag.llm import build_llm
     from rag.models import Reference
     from rag.rewriting import RewritingRetriever
     from rag.tokens import count_tokens, load_tokenizer
@@ -263,7 +263,7 @@ def cmd_ask(args: argparse.Namespace) -> None:
         args: Parsed arguments: `questions`, `k`, `collection`, `source`, `mode`, `rewrite`,
             `show_sources`.
     """
-    from rag.generation import build_llm
+    from rag.llm import build_llm
     from rag.models import Reference
 
     settings = get_settings()
@@ -345,7 +345,7 @@ def cmd_eval(args: argparse.Namespace) -> None:
     from rich.table import Table
 
     from rag.eval import evaluate, load_golden, resolve_sources, save_results, summary_table
-    from rag.generation import build_llm
+    from rag.llm import build_llm
     from rag.store import fetch_parents
     from rag.tokens import load_tokenizer
 

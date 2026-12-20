@@ -16,7 +16,7 @@ def test_defaults(settings):
 def test_anthropic_provider_builds_claude_and_keeps_its_key_from_embeddings(settings, monkeypatch):
     from langchain_anthropic import ChatAnthropic
 
-    from rag.generation import build_llm
+    from rag.llm import build_llm
 
     monkeypatch.setenv("LLM_PROVIDER", "anthropic")
     monkeypatch.setenv("LLM_API_KEY", "sk-ant-secret")
