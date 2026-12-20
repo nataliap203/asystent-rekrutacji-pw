@@ -14,6 +14,7 @@ from typing import Any
 
 import google.auth
 from google.auth.transport.requests import Request
+from langchain_anthropic import ChatAnthropic
 from langchain_core.documents import Document
 from langchain_core.language_models import BaseChatModel
 from langchain_core.output_parsers import StrOutputParser
@@ -21,6 +22,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.runnables import Runnable, RunnableLambda, RunnablePassthrough
 from langchain_openai import ChatOpenAI
+from pydantic import SecretStr
 
 from rag.config import Settings
 from rag.models import Reference
@@ -133,15 +135,31 @@ class RagAnswer:
         return bool(self.citations)
 
 
-def build_llm(settings: Settings) -> ChatOpenAI:
+ANTHROPIC_MAX_TOKENS = 4096
+"""Output limit of an Anthropic reply; the API requires one."""
+
+
+def build_llm(settings: Settings) -> BaseChatModel:
     """Creates the chat model client from the settings.
 
     Args:
-        settings: Application settings (endpoint, key, model, temperature, reasoning effort).
+        settings: Application settings (provider, endpoint, key, model, temperature, reasoning
+            effort).
 
     Returns:
-        A configured `ChatOpenAI`.
+        A configured `ChatAnthropic` for `LLM_PROVIDER=anthropic`, otherwise `ChatOpenAI`.
     """
+    if settings.llm_provider == "anthropic":
+        return ChatAnthropic(
+            model_name=settings.llm_model,
+            api_key=SecretStr(settings.llm_api_key),
+            # No temperature: the current Claude models reject the parameter (HTTP 400).
+            max_retries=settings.max_retries,
+            max_tokens_to_sample=ANTHROPIC_MAX_TOKENS,
+            timeout=None,
+            stop=None,
+        )
+
     api_key = settings.llm_api_key
     if api_key == "gcloud":
         scopes = ["https://www.googleapis.com/auth/cloud-platform"]

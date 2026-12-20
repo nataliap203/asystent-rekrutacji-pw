@@ -52,8 +52,11 @@ class Settings(BaseSettings):
     set to anything else.
 
     Attributes:
-        llm_base_url: OpenAI-compatible endpoint of the LLM; fallback for `embed_base_url`.
-        llm_api_key: API key for that endpoint; fallback for `embed_api_key`.
+        llm_provider: Client library of the chat model: `openai` (any OpenAI-compatible
+            endpoint: Ollama, vLLM, Vertex, OpenAI) or `anthropic` (Claude API).
+        llm_base_url: OpenAI-compatible endpoint of the LLM (unused by `anthropic`); fallback
+            for `embed_base_url`.
+        llm_api_key: API key of the LLM; fallback for `embed_api_key` (except for `anthropic`).
         llm_model: Chat model that generates answers.
         llm_temperature: Sampling temperature (0 for reproducible evaluation).
         llm_reasoning_effort: `reasoning_effort` sent to the model (`"none"` turns off
@@ -94,6 +97,7 @@ class Settings(BaseSettings):
         env_file=".env", env_nested_delimiter="__", extra="ignore", frozen=True
     )
 
+    llm_provider: Literal["openai", "anthropic"] = "openai"
     llm_base_url: str = "http://localhost:11434/v1"
     llm_api_key: str = "ollama"
     llm_model: str = "qwen3.5:4b"
@@ -130,7 +134,9 @@ class Settings(BaseSettings):
         if not self.embed_base_url:
             object.__setattr__(self, "embed_base_url", self.llm_base_url)
         if not self.embed_api_key:
-            object.__setattr__(self, "embed_api_key", self.llm_api_key)
+            # The Anthropic key must not be sent to the embedding endpoint (Anthropic has none).
+            key = "ollama" if self.llm_provider == "anthropic" else self.llm_api_key
+            object.__setattr__(self, "embed_api_key", key)
         return self
 
 
