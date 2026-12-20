@@ -135,10 +135,6 @@ class RagAnswer:
         return bool(self.citations)
 
 
-ANTHROPIC_MAX_TOKENS = 4096
-"""Output limit of an Anthropic reply; the API requires one."""
-
-
 def build_llm(settings: Settings) -> BaseChatModel:
     """Creates the chat model client from the settings.
 
@@ -153,11 +149,7 @@ def build_llm(settings: Settings) -> BaseChatModel:
         return ChatAnthropic(
             model_name=settings.llm_model,
             api_key=SecretStr(settings.llm_api_key),
-            # No temperature: the current Claude models reject the parameter (HTTP 400).
             max_retries=settings.max_retries,
-            max_tokens_to_sample=ANTHROPIC_MAX_TOKENS,
-            timeout=None,
-            stop=None,
         )
 
     api_key = settings.llm_api_key
