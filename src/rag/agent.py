@@ -1,31 +1,30 @@
 """Autonomous agent on LangGraph: the model decides which tools to call and when to answer.
 
-Right now the only tool is document search; the others (admission score calculator,
-thresholds) plug in through the `tools` argument of `build_agent`. Every tool that shows
+The tools live in `rag.tools`: document search is always there, the others (admission score
+calculator, thresholds) plug in through `extra_tools` of `build_agent`. Every tool that shows
 documents to the model registers them with `number_sources`, so `[n]` is unique within a
 conversation thread and the answer can cite any of them.
 """
 
-import operator
 import uuid
 from collections.abc import Mapping, Sequence
-from typing import Annotated, Any
+from typing import Any
 
-from langchain.agents import AgentState, create_agent
+from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware
-from langchain.tools import BaseTool, ToolRuntime, tool
-from langchain_core.documents import Document
+from langchain.tools import BaseTool
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.errors import GraphRecursionError
 from langgraph.graph.state import CompiledStateGraph
-from langgraph.types import Command
 
 from rag.config import Settings
-from rag.generation import RagAnswer, format_source
+from rag.generation import RagAnswer
+from rag.tools.sources import SourcesState
+from rag.tools.szukaj_w_dokumentach import build_search_tool
 
 AGENT_PROMPT = """\
 Jesteś asystentem rekrutacji na Politechnikę Warszawską (rok akademicki 2026/2027).
@@ -51,77 +50,6 @@ fragmentów, zaznaczając jego źródło [n].
 - Jeśli fragmenty nie zawierają odpowiedzi, napisz wprost, że w dokumentach nie ma tej \
 informacji, i nie wstawiaj żadnych numerów źródeł.
 """
-
-
-class SourcesState(AgentState):
-    """Agent state: the messages plus the sources numbered across the whole thread.
-
-    Attributes:
-        documents: Parents shown to the model so far; `[n]` is `documents[n - 1]`. Tools
-            return only the new ones, the reducer appends them.
-    """
-
-    documents: Annotated[list[Document], operator.add]
-
-
-def number_sources(
-    known: Sequence[Document], found: Sequence[Document]
-) -> tuple[str, list[Document]]:
-    r"""Numbers documents a tool found, continuing the numbering of the thread.
-
-    A document the model has already seen keeps its number and is not added again.
-
-    Args:
-        known: Documents already in the state; `[n]` is `known[n - 1]`.
-        found: Documents the tool found, best match first.
-
-    Returns:
-        The text for the model (`[n] (label)\\ntext` blocks) and the new documents only,
-        which the tool puts in `Command.update["documents"]`.
-    """
-    numbers = {doc.id: n for n, doc in enumerate(known, start=1) if doc.id}
-    new: list[Document] = []
-    blocks: list[str] = []
-    for doc in found:
-        number = numbers.get(doc.id) if doc.id else None
-        if number is None:
-            new.append(doc)
-            number = len(known) + len(new)
-            if doc.id:
-                numbers[doc.id] = number
-        blocks.append(format_source(number, doc))
-    return "\n\n".join(blocks), new
-
-
-def build_search_tool(retriever: BaseRetriever) -> BaseTool:
-    """Creates the `szukaj_w_dokumentach` tool.
-
-    Args:
-        retriever: Retriever returning parents with `reference` in metadata; the number of
-            results per call is its `k`.
-
-    Returns:
-        A LangChain tool that updates `SourcesState.documents` and answers with numbered sources.
-    """
-
-    @tool("szukaj_w_dokumentach")
-    def szukaj_w_dokumentach(zapytanie: str, runtime: ToolRuntime[None, SourcesState]) -> Command:  # noqa: D417
-        """Wyszukuje fragmenty dokumentów rekrutacyjnych PW pasujące do zapytania.
-
-        Zwraca ponumerowane fragmenty [n]. Numery są stałe w całej rozmowie. Zapytanie
-        formułuj samodzielnie i zrozumiale, bez zaimków (np. „termin rejestracji w IRK”,
-        a nie „kiedy to jest”). Dla pytań złożonych szukaj osobno każdej informacji.
-
-        Args:
-            zapytanie: Zapytanie wyszukiwawcze po polsku.
-        """
-        text, new = number_sources(runtime.state.get("documents", []), retriever.invoke(zapytanie))
-        message = ToolMessage(
-            text or "Brak wyników dla tego zapytania.", tool_call_id=runtime.tool_call_id
-        )
-        return Command(update={"documents": new, "messages": [message]})
-
-    return szukaj_w_dokumentach
 
 
 def build_agent(

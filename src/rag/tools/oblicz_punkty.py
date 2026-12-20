@@ -15,9 +15,9 @@ from pydantic import BaseModel, Field
 from qdrant_client import QdrantClient
 
 from rag import calculator
-from rag.agent import SourcesState, number_sources
 from rag.calculator import KwalifikacjaError, Wynik
 from rag.store import fetch_parents_by_ids
+from rag.tools.sources import SourcesState, number_sources
 
 RULES_FILE = calculator.TOOLS_DIR / "zasady.csv"
 """Pages of the admission rules by form and system (`forma, system, opis, zrodlo`)."""

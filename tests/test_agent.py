@@ -8,9 +8,10 @@ from langchain_core.retrievers import BaseRetriever
 from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import Field
 
-from rag.agent import answer, build_agent, number_sources
+from rag.agent import answer, build_agent
 from rag.eval import GoldItem, evaluate
 from rag.models import Reference
+from rag.tools.sources import number_sources
 
 
 def _doc(doc_id: str, text: str, ref: Reference) -> Document:

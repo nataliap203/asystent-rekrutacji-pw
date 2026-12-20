@@ -14,11 +14,11 @@ from langgraph.types import Command
 from pydantic import BaseModel, Field
 from qdrant_client import QdrantClient
 
-from rag.agent import SourcesState, number_sources
 from rag.calculator import TOOLS_DIR, normalize_name
 from rag.ingestion.loaders.table import read_csv
 from rag.models import Reference
 from rag.store import fetch_source_parents
+from rag.tools.sources import SourcesState, number_sources
 
 THRESHOLDS_FILE = "Progi_punktowe_PW_2025_2026.csv"
 """Name of the file with the thresholds; it is also the `source` of its parents."""
