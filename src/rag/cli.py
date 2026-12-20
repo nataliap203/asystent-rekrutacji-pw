@@ -7,6 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from dotenv import load_dotenv
 from rich.console import Console
 from rich.logging import RichHandler
 from rich.markup import escape
@@ -464,6 +465,9 @@ def main(argv: list[str] | None = None) -> None:
     Args:
         argv: Command-line arguments; `sys.argv[1:]` if None.
     """
+    # pydantic-settings reads `.env` without exporting it, but LangSmith (LANGSMITH_*) reads
+    # only the environment. The shell still wins: existing variables are not overwritten.
+    load_dotenv()
     args = build_parser().parse_args(argv)
     logging.basicConfig(
         level=logging.INFO if args.verbose else logging.WARNING,
