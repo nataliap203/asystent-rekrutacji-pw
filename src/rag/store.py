@@ -223,6 +223,33 @@ def fetch_parents_by_ids(
     return list(found.values())
 
 
+def fetch_source_parents(client: QdrantClient, collection: str, source: str) -> list[Document]:
+    """Reads all parents of one file.
+
+    Args:
+        client: Qdrant client.
+        collection: Name of the parents collection.
+        source: File name (`metadata.source`).
+
+    Returns:
+        The parents of the file, in no particular order.
+    """
+    points, _ = client.scroll(
+        collection,
+        scroll_filter=models.Filter(must=[match("metadata.source", source)]),
+        limit=10_000,
+        with_payload=True,
+    )
+    return [
+        Document(
+            id=str(point.id),
+            page_content=(point.payload or {})["page_content"],
+            metadata=(point.payload or {})["metadata"],
+        )
+        for point in points
+    ]
+
+
 def upsert_chunks(
     client: QdrantClient,
     collection: str,

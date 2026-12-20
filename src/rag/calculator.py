@@ -553,6 +553,18 @@ def kwalifikacja(
     )
 
 
+def normalize_name(text: str) -> str:
+    """Normalizes a major name for comparison: case, diacritics, punctuation and spaces.
+
+    Args:
+        text: Major name.
+
+    Returns:
+        The normalized name, the same one `find_major` compares.
+    """
+    return _norm(text)
+
+
 def _norm(text: str) -> str:
     """Normalizes a name for comparison: case, diacritics, punctuation and spaces."""
     text = text.casefold().replace("ł", "l")
