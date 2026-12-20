@@ -8,6 +8,7 @@ conversation thread and the answer can cite any of them.
 
 import uuid
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
 from langchain.agents import create_agent
@@ -20,10 +21,13 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.errors import GraphRecursionError
 from langgraph.graph.state import CompiledStateGraph
+from qdrant_client import QdrantClient
 
 from rag.config import Settings
 from rag.generation import RagAnswer
+from rag.tools.oblicz_punkty import build_points_tool
 from rag.tools.sources import SourcesState
+from rag.tools.sprawdz_prog import THRESHOLDS_FILE, build_threshold_tool
 from rag.tools.szukaj_w_dokumentach import build_search_tool
 
 AGENT_PROMPT = """\
@@ -31,6 +35,11 @@ Jesteś asystentem rekrutacji na Politechnikę Warszawską (rok akademicki 2026/
 Fakty o rekrutacji sprawdzasz WYŁĄCZNIE w narzędziu `szukaj_w_dokumentach`. Możesz je \
 wywołać kilka razy, z różnymi zapytaniami. Nie szukaj, gdy pytanie nie dotyczy rekrutacji \
 albo odpowiedź jest już w wynikach z tej rozmowy.
+
+Punktów kwalifikacyjnych (PK) NIGDY nie liczysz samodzielnie: użyj `oblicz_punkty`. Progi \
+punktowe z poprzedniej rekrutacji (2025/2026) sprawdzasz w `sprawdz_prog`. Gdy brakuje danych \
+do obliczeń (kierunek, wyniki z matematyki lub języka obcego, przedmiot do wyboru), \
+zapytaj kandydata zamiast zgadywać.
 
 Zasady:
 - Odpowiadaj po polsku, zwięźle i konkretnie.
@@ -58,23 +67,37 @@ def build_agent(
     llm: BaseChatModel,
     checkpointer: BaseCheckpointSaver | None = None,
     extra_tools: Sequence[BaseTool] = (),
+    client: QdrantClient | None = None,
+    parents_collection: str | None = None,
 ) -> CompiledStateGraph:
     """Builds the agent graph; call it through `answer`, or stream it with `agent.stream`.
 
     Args:
-        settings: Application settings (`search_limit`).
+        settings: Application settings (`search_limit`, `data_dir`).
         retriever: Retriever behind the search tool.
         llm: Chat model that supports tool calling.
         checkpointer: Stores the conversation threads; None disables memory.
-        extra_tools: Tools besides the search; they share the source numbering through
+        extra_tools: Tools besides the ones below; they share the source numbering through
             `number_sources`.
+        client: Qdrant client. With `parents_collection` it enables `oblicz_punkty` and
+            `sprawdz_prog`, which fetch the pages and CSV blocks they cite as parents.
+        parents_collection: Name of the parents collection; without it (or `client`) the agent
+            has only the search.
 
     Returns:
         The compiled graph, whose state is `SourcesState`.
     """
+    tools = [build_search_tool(retriever)]
+    if client is not None and parents_collection is not None:
+        tools += [
+            build_points_tool(client, parents_collection),
+            build_threshold_tool(
+                client, parents_collection, Path(settings.data_dir) / THRESHOLDS_FILE
+            ),
+        ]
     return create_agent(
         llm,
-        [build_search_tool(retriever), *extra_tools],
+        [*tools, *extra_tools],
         system_prompt=AGENT_PROMPT,
         state_schema=SourcesState,
         middleware=[

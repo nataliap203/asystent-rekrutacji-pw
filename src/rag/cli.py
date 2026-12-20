@@ -267,8 +267,9 @@ def cmd_ask(args: argparse.Namespace) -> None:
 
     settings = get_settings()
     llm = build_llm(settings)
-    retriever = with_rewriting(build_retriever(args), llm, rewrite_count(args))
-    answerer = build_answerer(settings, retriever, llm, agent=args.agent)
+    base = build_retriever(args)
+    retriever = with_rewriting(base, llm, rewrite_count(args))
+    answerer = build_answerer(settings, retriever, llm, agent=args.agent, base=base)
     for question in args.questions:
         result = answerer(question)
         console.rule(escape(question))
@@ -294,15 +295,21 @@ def cmd_ask(args: argparse.Namespace) -> None:
 
 
 def build_answerer(
-    settings: Settings, retriever: BaseRetriever, llm: BaseChatModel, agent: bool
+    settings: Settings,
+    retriever: BaseRetriever,
+    llm: BaseChatModel,
+    agent: bool,
+    base: ParentRetriever | None = None,
 ) -> Callable[[str], RagAnswer]:
     """Builds the plain RAG chain, or the agent.
 
     Args:
         settings: Application settings.
-        retriever: Retriever of parents.
+        retriever: Retriever of parents, possibly wrapped (e.g. with query rewriting).
         llm: Chat model.
         agent: Build the agent (no memory between questions) instead of the chain.
+        base: The `ParentRetriever` under `retriever`; the agent takes the Qdrant client and the
+            parents collection for `oblicz_punkty` and `sprawdz_prog` from it.
 
     Returns:
         A function taking the question and returning a `RagAnswer`.
@@ -310,7 +317,13 @@ def build_answerer(
     if agent:
         from rag.agent import answer, build_agent
 
-        graph = build_agent(settings, retriever, llm)
+        graph = build_agent(
+            settings,
+            retriever,
+            llm,
+            client=base.client if base else None,
+            parents_collection=base.parents_collection if base else None,
+        )
         return lambda question: answer(graph, settings, question)
     from rag.generation import build_chain
 
@@ -351,7 +364,7 @@ def cmd_eval(args: argparse.Namespace) -> None:
         retriever,
         load_tokenizer(settings.chunking.tokenizer),
         top_k=base.k,
-        answerer=build_answerer(settings, retriever, llm, agent=args.agent)
+        answerer=build_answerer(settings, retriever, llm, agent=args.agent, base=base)
         if args.generate and llm is not None
         else None,
     )

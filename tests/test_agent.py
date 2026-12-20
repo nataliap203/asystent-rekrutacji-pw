@@ -7,6 +7,7 @@ from langchain_core.messages import AIMessage
 from langchain_core.retrievers import BaseRetriever
 from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import Field
+from qdrant_client import QdrantClient
 
 from rag.agent import answer, build_agent
 from rag.eval import GoldItem, evaluate
@@ -155,3 +156,20 @@ def test_agent_runs_through_evaluate(settings, tokenizer):
         {"name": "szukaj_w_dokumentach", "args": {"zapytanie": "rejestracja"}}
     ]
     assert row["retrieved"] == ["Studia.pdf, s. 3"]
+
+
+def _tool_names(agent) -> set[str]:
+    return set(agent.nodes["tools"].bound.tools_by_name)
+
+
+def test_score_and_threshold_tools_need_the_store(settings):
+    retriever = ScriptedRetriever(results=[])
+    client = QdrantClient(location=":memory:")
+
+    without = build_agent(settings, retriever, _llm())
+    with_store = build_agent(
+        settings, retriever, _llm(), client=client, parents_collection="docs_parents"
+    )
+
+    assert _tool_names(without) == {"szukaj_w_dokumentach"}
+    assert _tool_names(with_store) == {"szukaj_w_dokumentach", "oblicz_punkty", "sprawdz_prog"}
