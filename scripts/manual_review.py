@@ -177,7 +177,7 @@ def read_reviews(path: Path) -> list[dict[str, str]]:
 
 
 def is_error(row: dict[str, str]) -> bool:
-    """Checks if the LLM failed on the question, so there is no answer to grade."""
+    """Checks if the LLM failed on the question (there is no answer; a grade is optional)."""
     return bool(row.get("blad_llm"))
 
 
@@ -196,7 +196,7 @@ def table(groups: dict[str, list[dict[str, str]]], title: str) -> list[str]:
         "|---|---|---|" + "---|" * len(LABELS) + "---|",
     ]
     for name, rows in groups.items():
-        graded = [r for r in rows if r["ocena"] and not is_error(r)]
+        graded = [r for r in rows if r["ocena"]]  # an LLM error counts once it is graded
         counts = Counter(r["ocena"] for r in graded)
         ok = sum(r["ocena"] in SUCCESS[r["expected"]] for r in graded)
         accuracy = f"{ok / len(graded):.2f}" if graded else "-"
@@ -248,8 +248,12 @@ def summary(rows: list[dict[str, str]], title: str) -> str:
         + (f" ({', '.join(mismatch)})" if mismatch else "")
     )
     failed = [r["id"] for r in rows if is_error(r)]
-    if failed:
-        lines.append(f"\nBłąd LLM-a, poza oceną: {len(failed)} ({', '.join(failed)})")
+    ungraded = [r["id"] for r in rows if is_error(r) and not r["ocena"]]
+    if ungraded:
+        lines.append(f"\nBłąd LLM-a, poza oceną: {len(ungraded)} ({', '.join(ungraded)})")
+    if len(failed) > len(ungraded):
+        counted = [i for i in failed if i not in ungraded]
+        lines.append(f"\nBłąd LLM-a, oceniony ręcznie: {len(counted)} ({', '.join(counted)})")
     missing = [r["id"] for r in rows if not r["ocena"] and not is_error(r)]
     if missing:
         lines.append(f"\nBez oceny: {len(missing)} ({', '.join(missing)})")
