@@ -1,5 +1,7 @@
 # Asystent rekrutacji Politechniki Warszawskiej 2026/2027
 
+**Autorzy:** Daniel Machniak, Natalia Pieczko
+
 Asystent RAG dla kandydatów na Politechnikę Warszawską (projekt na przedmiot IDM, WEiTI). Odpowiada na pytania o terminy, dokumenty i procedury rekrutacji, cytując źródła (`[1]`, `[2]`, ...). W trybie agentowym liczy punkty kwalifikacyjne (PK) z wyników matury i porównuje je z zeszłorocznymi progami. Pytania spoza zakresu (np. Wydział Architektury, akademiki, stypendia) odrzuca albo odsyła do właściwych źródeł, zamiast zgadywać.
 
 ## Jak to działa
