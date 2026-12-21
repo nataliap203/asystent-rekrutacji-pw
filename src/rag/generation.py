@@ -9,19 +9,16 @@ reranking) can be inserted between the question and the prompt without changing 
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Any
 
-import google.auth
-from google.auth.transport.requests import Request
 from langchain_core.documents import Document
 from langchain_core.language_models import BaseChatModel
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.runnables import Runnable, RunnableLambda, RunnablePassthrough
-from langchain_openai import ChatOpenAI
 
-from rag.config import Settings
 from rag.models import Reference
 
 SYSTEM_PROMPT = """\
@@ -61,10 +58,21 @@ def format_context(documents: list[Document]) -> str:
     Returns:
         Blocks `"[n] (label)\\ntext"` separated by blank lines.
     """
-    return "\n\n".join(
-        f"[{number}] ({Reference.from_dict(doc.metadata['reference']).label})\n{doc.page_content}"
-        for number, doc in enumerate(documents, start=1)
-    )
+    return "\n\n".join(format_source(number, doc) for number, doc in enumerate(documents, start=1))
+
+
+def format_source(number: int, document: Document) -> str:
+    r"""Formats one parent as a numbered source with its citation label.
+
+    Args:
+        number: Source number the model cites as `[number]`.
+        document: A parent with `reference` in metadata.
+
+    Returns:
+        `"[n] (label)\\ntext"`.
+    """
+    label = Reference.from_dict(document.metadata["reference"]).label
+    return f"[{number}] ({label})\n{document.page_content}"
 
 
 def cited_numbers(text: str, n_sources: int) -> list[int]:
@@ -89,11 +97,13 @@ class RagAnswer:
         question: The user's question.
         answer: Text of the answer with `[n]` markers.
         documents: All parents given to the model; `[n]` refers to `documents[n - 1]`.
+        tool_calls: Tool calls of an agent run (`name` and `args`); empty for the plain chain.
     """
 
     question: str
     answer: str
     documents: list[Document]
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def citations(self) -> list[int]:
@@ -117,41 +127,6 @@ class RagAnswer:
     def answered_from_context(self) -> bool:
         """True if the answer cites at least one source; False means a refusal."""
         return bool(self.citations)
-
-
-def build_llm(settings: Settings) -> ChatOpenAI:
-    """Creates the chat model client from the settings.
-
-    Args:
-        settings: Application settings (endpoint, key, model, temperature, reasoning effort).
-
-    Returns:
-        A configured `ChatOpenAI`.
-    """
-    api_key = settings.llm_api_key
-    if api_key == "gcloud":
-        scopes = ["https://www.googleapis.com/auth/cloud-platform"]
-        if settings.google_application_credentials:
-            # pydantic-settings reads .env without exporting it, so google.auth would not see it.
-            creds, _ = google.auth.load_credentials_from_file(
-                settings.google_application_credentials, scopes=scopes
-            )
-        else:
-            creds, _ = google.auth.default(scopes=scopes)
-        creds.refresh(Request())
-        api_key = creds.token
-
-    return ChatOpenAI(
-        model=settings.llm_model,
-        base_url=settings.llm_base_url,
-        api_key=api_key,
-        temperature=settings.llm_temperature,
-        reasoning_effort=settings.llm_reasoning_effort or None,
-        max_retries=settings.max_retries,
-        # The API is otherwise inferred from the model name; Ollama and Gemini need
-        # Chat Completions.
-        use_responses_api=False,
-    )
 
 
 def build_chain(retriever: BaseRetriever, llm: BaseChatModel) -> Runnable[str, RagAnswer]:

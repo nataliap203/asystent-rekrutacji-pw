@@ -52,8 +52,11 @@ class Settings(BaseSettings):
     set to anything else.
 
     Attributes:
-        llm_base_url: OpenAI-compatible endpoint of the LLM; fallback for `embed_base_url`.
-        llm_api_key: API key for that endpoint; fallback for `embed_api_key`.
+        llm_provider: Client library of the chat model: `openai` (any OpenAI-compatible
+            endpoint: Ollama, vLLM, Vertex, OpenAI) or `anthropic` (Claude API).
+        llm_base_url: OpenAI-compatible endpoint of the LLM (unused by `anthropic`); fallback
+            for `embed_base_url`.
+        llm_api_key: API key of the LLM; fallback for `embed_api_key` (except for `anthropic`).
         llm_model: Chat model that generates answers.
         llm_temperature: Sampling temperature (0 for reproducible evaluation).
         llm_reasoning_effort: `reasoning_effort` sent to the model (`"none"` turns off
@@ -83,6 +86,10 @@ class Settings(BaseSettings):
             changing it needs a re-ingest.
         rewrite_queries: Search queries the LLM writes from the question, searched besides
             the question itself and fused with RRF; 0 turns query rewriting off.
+        recursion_limit: Maximum LangGraph supersteps of one agent run (a tool call takes ~2).
+        search_limit: Maximum document searches in one agent turn (other tools are not
+            counted); further searches are refused with a message and the model answers from
+            what it has found.
         chunking: Splitting into parents and chunks.
     """
 
@@ -90,6 +97,7 @@ class Settings(BaseSettings):
         env_file=".env", env_nested_delimiter="__", extra="ignore", frozen=True
     )
 
+    llm_provider: Literal["openai", "anthropic"] = "openai"
     llm_base_url: str = "http://localhost:11434/v1"
     llm_api_key: str = "ollama"
     llm_model: str = "qwen3.5:4b"
@@ -116,6 +124,8 @@ class Settings(BaseSettings):
     rerank_batch_size: int = Field(1, gt=0)
     bm25_avg_len: float = Field(256.0, gt=0)
     rewrite_queries: int = Field(0, ge=0)
+    recursion_limit: int = Field(25, gt=0)
+    search_limit: int = Field(8, gt=0)
     chunking: Chunking = Chunking()
 
     @model_validator(mode="after")
@@ -124,7 +134,9 @@ class Settings(BaseSettings):
         if not self.embed_base_url:
             object.__setattr__(self, "embed_base_url", self.llm_base_url)
         if not self.embed_api_key:
-            object.__setattr__(self, "embed_api_key", self.llm_api_key)
+            # The Anthropic key must not be sent to the embedding endpoint (Anthropic has none).
+            key = "ollama" if self.llm_provider == "anthropic" else self.llm_api_key
+            object.__setattr__(self, "embed_api_key", key)
         return self
 
 

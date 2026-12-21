@@ -3,9 +3,11 @@
 import argparse
 import logging
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from dotenv import load_dotenv
 from rich.console import Console
 from rich.logging import RichHandler
 from rich.markup import escape
@@ -16,6 +18,8 @@ if TYPE_CHECKING:
     from langchain_core.language_models import BaseChatModel
     from langchain_core.retrievers import BaseRetriever
 
+    from rag.config import Settings
+    from rag.generation import RagAnswer
     from rag.retrieval import ParentRetriever
 
 console = Console()
@@ -211,7 +215,7 @@ def cmd_search(args: argparse.Namespace) -> None:
         args: Parsed arguments: `questions`, `k`, `collection`, `source`, `mode`, `rewrite`,
             `show_context`.
     """
-    from rag.generation import build_llm
+    from rag.llm import build_llm
     from rag.models import Reference
     from rag.rewriting import RewritingRetriever
     from rag.tokens import count_tokens, load_tokenizer
@@ -259,13 +263,16 @@ def cmd_ask(args: argparse.Namespace) -> None:
         args: Parsed arguments: `questions`, `k`, `collection`, `source`, `mode`, `rewrite`,
             `show_sources`.
     """
-    from rag.generation import build_chain, build_llm
+    from rag.llm import build_llm
     from rag.models import Reference
 
-    llm = build_llm(get_settings())
-    chain = build_chain(with_rewriting(build_retriever(args), llm, rewrite_count(args)), llm)
+    settings = get_settings()
+    llm = build_llm(settings)
+    base = build_retriever(args)
+    retriever = with_rewriting(base, llm, rewrite_count(args))
+    answerer = build_answerer(settings, retriever, llm, agent=args.agent, base=base)
     for question in args.questions:
-        result = chain.invoke(question)
+        result = answerer(question)
         console.rule(escape(question))
         console.print(escape(result.answer), highlight=False)
         console.print()
@@ -288,6 +295,42 @@ def cmd_ask(args: argparse.Namespace) -> None:
                 )
 
 
+def build_answerer(
+    settings: Settings,
+    retriever: BaseRetriever,
+    llm: BaseChatModel,
+    agent: bool,
+    base: ParentRetriever | None = None,
+) -> Callable[[str], RagAnswer]:
+    """Builds the plain RAG chain, or the agent.
+
+    Args:
+        settings: Application settings.
+        retriever: Retriever of parents, possibly wrapped (e.g. with query rewriting).
+        llm: Chat model.
+        agent: Build the agent (no memory between questions) instead of the chain.
+        base: The `ParentRetriever` under `retriever`; the agent takes the Qdrant client and the
+            parents collection for `oblicz_punkty` and `sprawdz_prog` from it.
+
+    Returns:
+        A function taking the question and returning a `RagAnswer`.
+    """
+    if agent:
+        from rag.agent import answer, build_agent
+
+        graph = build_agent(
+            settings,
+            retriever,
+            llm,
+            client=base.client if base else None,
+            parents_collection=base.parents_collection if base else None,
+        )
+        return lambda question: answer(graph, settings, question)
+    from rag.generation import build_chain
+
+    return build_chain(retriever, llm).invoke
+
+
 def cmd_eval(args: argparse.Namespace) -> None:
     """Runs `rag eval`: computes the metrics on the golden set, prints and saves them.
 
@@ -302,7 +345,7 @@ def cmd_eval(args: argparse.Namespace) -> None:
     from rich.table import Table
 
     from rag.eval import evaluate, load_golden, resolve_sources, save_results, summary_table
-    from rag.generation import build_chain, build_llm
+    from rag.llm import build_llm
     from rag.store import fetch_parents
     from rag.tokens import load_tokenizer
 
@@ -322,7 +365,9 @@ def cmd_eval(args: argparse.Namespace) -> None:
         retriever,
         load_tokenizer(settings.chunking.tokenizer),
         top_k=base.k,
-        chain=build_chain(retriever, llm) if args.generate and llm is not None else None,
+        answerer=build_answerer(settings, retriever, llm, agent=args.agent, base=base)
+        if args.generate and llm is not None
+        else None,
     )
 
     errors = [row["error"] for row in results["rows"] if "error" in row]
@@ -349,6 +394,7 @@ def cmd_eval(args: argparse.Namespace) -> None:
         f"{golden.stem}_{collection}"
         + (f"_rw{n_rewrite}" if n_rewrite else "")
         + (f"_{settings.llm_model}" if args.generate else "")
+        + ("_agent" if args.agent else "")
     )
     if config["rerank"]:
         label += f"_rerank-{config['rerank_input']}"
@@ -359,6 +405,7 @@ def cmd_eval(args: argparse.Namespace) -> None:
         "collection": collection,
         "rewrite_queries": n_rewrite,
         "generate": args.generate,
+        "agent": args.agent,
         **config,
     }
     path = save_results(results, settings, Path("eval/results"), label, run)
@@ -400,11 +447,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--show-sources", action="store_true", help="pokaż wszystkie pobrane źródła ze score"
     )
+    p.add_argument("--agent", action="store_true", help="odpowiadaj agentem z narzędziami")
     p.set_defaults(func=cmd_ask)
 
     p = sub.add_parser("eval", help="policz metryki na golden secie")
     p.add_argument("--golden", default="eval/golden.jsonl", help="plik JSONL z pytaniami")
     p.add_argument("--generate", action="store_true", help="oceniaj też odpowiedzi LLM-a (wolniej)")
+    p.add_argument("--agent", action="store_true", help="oceniaj agenta zamiast zwykłego łańcucha")
     add_retrieval_args(p)
     p.set_defaults(func=cmd_eval, source=None)
     return parser
@@ -416,6 +465,9 @@ def main(argv: list[str] | None = None) -> None:
     Args:
         argv: Command-line arguments; `sys.argv[1:]` if None.
     """
+    # pydantic-settings reads `.env` without exporting it, but LangSmith (LANGSMITH_*) reads
+    # only the environment. The shell still wins: existing variables are not overwritten.
+    load_dotenv()
     args = build_parser().parse_args(argv)
     logging.basicConfig(
         level=logging.INFO if args.verbose else logging.WARNING,

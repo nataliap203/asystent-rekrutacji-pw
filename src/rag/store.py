@@ -9,6 +9,7 @@ Point payloads have the LangChain layout `{"page_content": ..., "metadata": {...
 """
 
 import atexit
+from collections.abc import Sequence
 from functools import cache
 
 from langchain_core.documents import Document
@@ -175,6 +176,78 @@ def fetch_parents(client: QdrantClient, collection: str) -> list[Document]:
             )
         if offset is None:
             return documents
+
+
+def fetch_parents_by_ids(
+    client: QdrantClient, collection: str, reference_ids: Sequence[str]
+) -> list[Document]:
+    """Reads the parents that contain given PDF pages.
+
+    Args:
+        client: Qdrant client.
+        collection: Name of the parents collection.
+        reference_ids: Page identifiers in `Reference.ids` format, e.g. `"file.pdf#p20"`.
+            Identifiers of other formats (no `#p<n>` suffix) are ignored.
+
+    Returns:
+        Distinct parents in the order they are found; a page missing in the store gives nothing.
+    """
+    pages: dict[str, list[int]] = {}
+    for reference_id in reference_ids:
+        source, _, locator = reference_id.rpartition("#p")
+        if source and locator.isdigit():
+            pages.setdefault(source, []).append(int(locator))
+
+    found: dict[str, Document] = {}
+    for source, numbers in pages.items():
+        points, _ = client.scroll(
+            collection,
+            scroll_filter=models.Filter(
+                must=[
+                    match("metadata.source", source),
+                    models.FieldCondition(
+                        key="metadata.reference.pages", match=models.MatchAny(any=numbers)
+                    ),
+                ]
+            ),
+            limit=UPSERT_BATCH,
+            with_payload=True,
+        )
+        for point in points:
+            payload = point.payload or {}
+            found[str(point.id)] = Document(
+                id=str(point.id),
+                page_content=payload["page_content"],
+                metadata=payload["metadata"],
+            )
+    return list(found.values())
+
+
+def fetch_source_parents(client: QdrantClient, collection: str, source: str) -> list[Document]:
+    """Reads all parents of one file.
+
+    Args:
+        client: Qdrant client.
+        collection: Name of the parents collection.
+        source: File name (`metadata.source`).
+
+    Returns:
+        The parents of the file, in no particular order.
+    """
+    points, _ = client.scroll(
+        collection,
+        scroll_filter=models.Filter(must=[match("metadata.source", source)]),
+        limit=10_000,
+        with_payload=True,
+    )
+    return [
+        Document(
+            id=str(point.id),
+            page_content=(point.payload or {})["page_content"],
+            metadata=(point.payload or {})["metadata"],
+        )
+        for point in points
+    ]
 
 
 def upsert_chunks(

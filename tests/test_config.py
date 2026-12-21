@@ -13,6 +13,23 @@ def test_defaults(settings):
     assert settings.chunking == Chunking()
 
 
+def test_anthropic_provider_builds_claude_and_keeps_its_key_from_embeddings(settings, monkeypatch):
+    from langchain_anthropic import ChatAnthropic
+
+    from rag.llm import build_llm
+
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    monkeypatch.setenv("LLM_API_KEY", "sk-ant-secret")
+    monkeypatch.setenv("LLM_MODEL", "claude-haiku-5-5")
+    loaded = load_settings(env_file=None)
+
+    llm = build_llm(loaded)
+
+    assert isinstance(llm, ChatAnthropic)
+    assert llm.model == "claude-haiku-5-5"
+    assert loaded.embed_api_key != "sk-ant-secret"
+
+
 def test_nested_chunking_variable_overrides_one_field(settings, monkeypatch):
     monkeypatch.setenv("CHUNKING__CSV_PARENT_TOKENS", "300")
     chunking = load_settings(env_file=None).chunking

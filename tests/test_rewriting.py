@@ -152,7 +152,8 @@ def test_evaluate_reports_a_failed_rewrite_as_an_error(tokenizer):
     retriever = RewritingRetriever(base=base, llm=llm, n_queries=3, strict=True)
     item = GoldItem(id="q1", question="Pytanie?", answer="-", source_ids=[])
 
-    results = evaluate([item], {}, retriever, tokenizer, top_k=5, chain=build_chain(retriever, llm))
+    answerer = build_chain(retriever, llm).invoke
+    results = evaluate([item], {}, retriever, tokenizer, top_k=5, answerer=answerer)
 
     assert "error" in results["rows"][0]
     assert "retrieved" not in results["rows"][0]
